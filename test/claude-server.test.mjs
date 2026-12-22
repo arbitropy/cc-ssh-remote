@@ -1,4 +1,4 @@
-// Drives the bundled Claude Code MCP server over stdio against the local mock sshds (test/harness/mock-env.sh up).
+// Drives the bundled Claude Code MCP server over stdio against the local mock sshds (node_modules/ssh-remote-core/harness/mock-env.sh up).
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -10,12 +10,12 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { chdirLine, connectedLine, describeProject } from "../claude-code/src/text.ts";
-import { exitMasters, KNOWN_HOSTS as MOCK_KNOWN_HOSTS, SSH_CONFIG } from "./ssh-helpers.mjs";
-import { startPasswordSshd } from "./harness/password-sshd.mjs";
+import { chdirLine, connectedLine, describeProject } from "../plugin/src/text.ts";
+import { exitMasters, KNOWN_HOSTS as MOCK_KNOWN_HOSTS, SSH_CONFIG } from "../node_modules/ssh-remote-core/harness/ssh-helpers.mjs";
+import { startPasswordSshd } from "../node_modules/ssh-remote-core/harness/password-sshd.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const BUNDLE = join(root, "claude-code", "dist", "server.mjs");
+const BUNDLE = join(root, "plugin", "dist", "server.mjs");
 const MOCK = "/tmp/pi-ssh-mock";
 const probe = (port) => new Promise((resolve) => {
   const socket = connect(port, "127.0.0.1");
@@ -23,7 +23,7 @@ const probe = (port) => new Promise((resolve) => {
   socket.once("error", () => resolve(false));
 });
 const up = (await probe(2231)) && existsSync(BUNDLE);
-const t = (name, fn) => test(name, { skip: up ? false : "mock sshds are not up (test/harness/mock-env.sh up) or the bundle is not built" }, fn);
+const t = (name, fn) => test(name, { skip: up ? false : "mock sshds are not up (node_modules/ssh-remote-core/harness/mock-env.sh up) or the bundle is not built" }, fn);
 
 const temps = [];
 const tmp = (prefix) => { const dir = mkdtempSync(join(tmpdir(), prefix)); temps.push(dir); return dir; };

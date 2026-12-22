@@ -52,7 +52,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
   mod
 ));
 
-// src/shell.ts
+// ssh-remote-core/dist/shell.js
 function shellWords(input) {
   const words = [];
   let word = "";
@@ -92,11 +92,11 @@ function quote(value) {
   return `'${value.replace(/'/g, `'"'"'`)}'`;
 }
 var init_shell = __esm({
-  "src/shell.ts"() {
+  "ssh-remote-core/dist/shell.js"() {
   }
 });
 
-// src/ssh/binary.ts
+// ssh-remote-core/dist/ssh/binary.js
 import { spawnSync } from "node:child_process";
 import { chmodSync, lstatSync, mkdirSync as mkdirSync2 } from "node:fs";
 import { join } from "node:path";
@@ -163,7 +163,7 @@ function resolveWithSshG(args, controlDir, configFile2) {
 }
 var MIN_OPENSSH, sshConfigFileFromEnv, desktopPromptsAvailable, sshConfigArgs, checkedVersion;
 var init_binary = __esm({
-  "src/ssh/binary.ts"() {
+  "ssh-remote-core/dist/ssh/binary.js"() {
     MIN_OPENSSH = { major: 8, minor: 4 };
     sshConfigFileFromEnv = () => process.env.SSH_REMOTE_SSH_CONFIG?.trim() || void 0;
     desktopPromptsAvailable = (env = process.env, platform = process.platform) => !/^(?:false|0)$/i.test(env.SSH_REMOTE_DESKTOP_PROMPTS?.trim() ?? "") && (platform === "darwin" || !!env.DISPLAY || !!env.WAYLAND_DISPLAY);
@@ -171,7 +171,7 @@ var init_binary = __esm({
   }
 });
 
-// src/ssh/config.ts
+// ssh-remote-core/dist/ssh/config.js
 var config_exports = {};
 __export(config_exports, {
   cacheId: () => cacheId,
@@ -274,7 +274,7 @@ function poolKey(config) {
 }
 var RESOLVE_TTL_MS, resolved;
 var init_config = __esm({
-  "src/ssh/config.ts"() {
+  "ssh-remote-core/dist/ssh/config.js"() {
     init_shell();
     init_binary();
     RESOLVE_TTL_MS = 3e4;
@@ -282,7 +282,7 @@ var init_config = __esm({
   }
 });
 
-// src/ssh/login-errors.ts
+// ssh-remote-core/dist/ssh/login-errors.js
 function classifyLogin(log, prompts, where) {
   const lines = sshErrorLines(log);
   const detail = lines.join("\n") || "ssh exited without an error message";
@@ -363,7 +363,7 @@ SSH command: ${error.command}` : ""}`;
 }
 var SshLoginError, ANSWERED, unanswered, NOISE, sshErrorLines, TELL_USER, IDLE_WORDS;
 var init_login_errors = __esm({
-  "src/ssh/login-errors.ts"() {
+  "ssh-remote-core/dist/ssh/login-errors.js"() {
     SshLoginError = class extends Error {
       reason;
       promptOutcome;
@@ -6569,7 +6569,7 @@ var require_SFTP = __commonJS({
   }
 });
 
-// src/ssh/openssh.ts
+// ssh-remote-core/dist/ssh/openssh.js
 var openssh_exports = {};
 __export(openssh_exports, {
   SshLoginError: () => SshLoginError,
@@ -7181,7 +7181,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
 }
 var import_SFTP, SFTP, IDLE_PATTERN, LOGIN_CHECK_TIMEOUT_MS, CONNECTION_LOST, PID_MARKER, aborted, firstLine, fingerprintFromHex, defaultHelper;
 var init_openssh = __esm({
-  "src/ssh/openssh.ts"() {
+  "ssh-remote-core/dist/ssh/openssh.js"() {
     import_SFTP = __toESM(require_SFTP(), 1);
     init_shell();
     init_binary();
@@ -7199,10 +7199,10 @@ var init_openssh = __esm({
   }
 });
 
-// src/catalog.ts
+// ssh-remote-core/dist/catalog.js
 import { copyFileSync, existsSync as existsSync2, readFileSync as readFileSync2 } from "node:fs";
 
-// src/atomic-write.ts
+// ssh-remote-core/dist/atomic-write.js
 import { mkdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -7221,11 +7221,11 @@ function atomicWriteFileSync(file, content, mode = 384) {
   }
 }
 
-// src/catalog.ts
+// ssh-remote-core/dist/catalog.js
 init_shell();
 init_config();
 
-// src/memory.ts
+// ssh-remote-core/dist/memory.js
 import { existsSync, readFileSync } from "node:fs";
 import { join as join2 } from "node:path";
 init_config();
@@ -7304,7 +7304,7 @@ function formatMemoryEntries(memory2) {
 ${entry.content}`).join("\n\n");
 }
 
-// src/catalog.ts
+// ssh-remote-core/dist/catalog.js
 var HOME_CWD = "~";
 var LOCAL_FOCUS = "local";
 var NAME_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/;
@@ -7589,19 +7589,19 @@ function unknownProjectMessage(catalog, query) {
   return `No remote project named "${query}". Did you mean: ${list2}? Use the exact name.`;
 }
 
-// claude-code/src/cli.ts
+// plugin/src/cli.ts
 init_shell();
 init_login_errors();
 init_binary();
 import { join as join5 } from "node:path";
 
-// src/ssh/verify.ts
+// ssh-remote-core/dist/ssh/verify.js
 import { posix } from "node:path";
 
-// src/truncate.ts
+// ssh-remote-core/dist/truncate.js
 var DEFAULT_MAX_BYTES = 50 * 1024;
 
-// src/exec.ts
+// ssh-remote-core/dist/exec.js
 init_shell();
 var DEFAULT_REMOTE_TIMEOUT_SECONDS = 30;
 var MAX_REMOTE_TIMEOUT_SECONDS = 2147483647 / 1e3;
@@ -7657,7 +7657,7 @@ function stopRemoteProcess(stream) {
   }
 }
 
-// src/ssh/verify.ts
+// ssh-remote-core/dist/ssh/verify.js
 init_shell();
 init_login_errors();
 async function checkDirectory(client, cwd) {
@@ -7693,7 +7693,7 @@ function probeMessage(verb, name, probe, summary) {
   }
 }
 
-// claude-code/src/paths.ts
+// plugin/src/paths.ts
 import { tmpdir, homedir } from "node:os";
 import { join as join3 } from "node:path";
 function usableDir(value) {
@@ -7711,7 +7711,7 @@ var runtimeDir = () => join3(process.env.XDG_RUNTIME_DIR || tmpdir(), `ssh-remot
 var sessionFile = (claudePid2) => join3(runtimeDir(), `${claudePid2}.json`);
 var hookFile = (claudePid2) => join3(runtimeDir(), `${claudePid2}.hook.json`);
 
-// claude-code/src/format.ts
+// plugin/src/format.ts
 var NO_PROJECTS_HINT = "No remote projects are saved. Ask the user for name, ssh command and directory, or let them run: ssh-remote add NAME SSH CWD";
 function formatSavedList(projects, stateOf, empty = NO_PROJECTS_HINT) {
   const names = Object.keys(projects);
@@ -7732,10 +7732,10 @@ function formatStatusline(projects) {
   return `ssh: ${items.join(" ")}`;
 }
 
-// claude-code/src/text.ts
+// plugin/src/text.ts
 var SESSION_RULE = "ssh-remote plugin: for saved remote SSH projects use its tools (mcp__plugin_ssh-remote_ssh__*). If they are missing or keep failing, tell the user (in the terminal app, /mcp reconnects them); do not work around them with ssh or scp in Bash.";
 
-// claude-code/src/state.ts
+// plugin/src/state.ts
 import { mkdirSync as mkdirSync3, readdirSync, readFileSync as readFileSync3, unlinkSync as unlinkSync2 } from "node:fs";
 var alive = (pid) => {
   if (typeof pid !== "number" || !Number.isInteger(pid) || pid <= 0) return false;
@@ -7773,7 +7773,7 @@ function pruneHookFiles(keepPid) {
   }
 }
 
-// claude-code/src/cli.ts
+// plugin/src/cli.ts
 var USAGE = `Usage: ssh-remote [list]
        ssh-remote add NAME SSH CWD [NOTE...]
        ssh-remote edit NAME key=value...    (keys: ssh, cwd, note, guard, local, forwards; "key=" clears it)

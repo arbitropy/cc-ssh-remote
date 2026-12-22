@@ -1,7 +1,7 @@
 /** The per-session state file shared with the CLI and status line: one JSON file per Claude Code process. */
 
 import { mkdirSync, readdirSync, readFileSync, unlinkSync } from "node:fs";
-import { atomicWriteFileSync } from "../../src/atomic-write.ts";
+import { atomicWriteFileSync } from "ssh-remote-core/atomic-write";
 import { hookFile, runtimeDir, sessionFile } from "./paths.ts";
 
 export interface SessionStateProject { name: string; cwd: string; connected: boolean; guard?: string }

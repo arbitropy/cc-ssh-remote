@@ -1,6 +1,6 @@
 /** Text shared by the MCP server and the CLI: the saved-project list and the status-line summary. */
 
-import type { Catalog } from "../../src/catalog.ts";
+import type { Catalog } from "ssh-remote-core/catalog";
 
 export interface ProjectState { cwd: string; connected: boolean }
 

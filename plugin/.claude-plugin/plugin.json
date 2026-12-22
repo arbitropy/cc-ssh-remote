@@ -1,12 +1,12 @@
 {
   "name": "ssh-remote",
-  "version": "0.1.16",
-  "description": "Work on saved remote SSH projects from Claude Code: remote read/edit/write/bash/grep/glob tools, per-project instructions and memory, readonly/confirm guards. Shares its project list with the pi-ssh-remote pi extension.",
+  "version": "0.2.0",
+  "description": "Work on saved remote SSH projects from Claude Code: remote read/edit/write/bash/grep/glob tools, per-project instructions and memory, readonly/confirm guards. The project list is shared with the pi extension pi-ssh-remote.",
   "author": {
     "name": "arbitropy"
   },
   "license": "MIT",
-  "repository": "https://github.com/arbitropy/pi-ssh-remote",
+  "repository": "https://github.com/arbitropy/cc-ssh-remote",
   "userConfig": {
     "state_dir": {
       "type": "directory",

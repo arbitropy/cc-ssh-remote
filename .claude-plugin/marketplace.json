@@ -1,13 +1,13 @@
 {
-  "name": "pi-ssh-remote",
+  "name": "cc-ssh-remote",
   "owner": {
     "name": "arbitropy"
   },
   "plugins": [
     {
       "name": "ssh-remote",
-      "source": "./claude-code",
-      "description": "Work on saved remote SSH projects from Claude Code: remote read/edit/write/bash/grep/glob tools, per-project instructions and memory, readonly/confirm guards. Shares its project list with the pi-ssh-remote pi extension."
+      "source": "./plugin",
+      "description": "Work on saved remote SSH projects from Claude Code: remote read/edit/write/bash/grep/glob tools, per-project instructions and memory, readonly/confirm guards. The project list is shared with the pi extension pi-ssh-remote."
     }
   ]
 }

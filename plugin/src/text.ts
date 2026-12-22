@@ -1,7 +1,7 @@
 /** Server instructions and every model-facing tool and parameter description. They cost tokens on every request: keep them short. */
 
-import { formatSize } from "../../src/truncate.ts";
-import type { configuredOutputLimits } from "../../src/catalog.ts";
+import { formatSize } from "ssh-remote-core/truncate";
+import type { configuredOutputLimits } from "ssh-remote-core/catalog";
 
 export const REMOTE_ACTIONS = ["list", "connect", "disconnect", "status", "chdir", "memory", "copy", "forward", "unforward", "forget", "add", "edit", "remove"] as const;
 

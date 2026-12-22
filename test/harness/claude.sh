@@ -6,20 +6,23 @@
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$(cd "$HERE/../.." && pwd)"
+# The mock sshds, keys and isolation wrapper come from ssh-remote-core's shared harness.
+CORE_HARNESS="${CORE_HARNESS:-$REPO/node_modules/ssh-remote-core/harness}"
+[[ -x $CORE_HARNESS/mock-env.sh ]] || { echo "claude.sh: $CORE_HARNESS/mock-env.sh not found: run npm install" >&2; exit 2; }
 if [[ -z ${FAKE_SCRIPT:-} ]]; then
   echo "usage: FAKE_SCRIPT=<script.json> $0 [claude args...]" >&2
-  echo "  runs claude with --plugin-dir $REPO/claude-code against a scripted fake model (see test/harness/flows/*.fake.json)" >&2
+  echo "  runs claude with --plugin-dir $REPO/plugin against a scripted fake model (see test/harness/flows/*.fake.json)" >&2
   exit 2
 fi
 [[ -f $FAKE_SCRIPT ]] || { echo "claude.sh: FAKE_SCRIPT $FAKE_SCRIPT not found" >&2; exit 2; }
 FAKE_SCRIPT="$(cd "$(dirname "$FAKE_SCRIPT")" && pwd)/$(basename "$FAKE_SCRIPT")"
 
-eval "$("$HERE/mock-env.sh" env)"
+eval "$("$CORE_HARNESS/mock-env.sh" env)"
 # Shared logins (ControlMaster sockets) live in a temp runtime directory that is cleaned up, and ended, on exit.
 export SSH_REMOTE_SSH_CONFIG="${SSH_REMOTE_SSH_CONFIG:-$MOCK_ROOT/home/.ssh/config}"
 XDG_RUNTIME_DIR="$(mktemp -d /tmp/pi-ssh-xdg-XXXXXX)"; export XDG_RUNTIME_DIR
 export CLAUDE_CONFIG_DIR="$MOCK_ROOT/claude-config"
-export SSH_REMOTE_STATE_DIR="$MOCK_ROOT/agent"
+export SSH_REMOTE_STATE_DIR="$MOCK_STATE_DIR"
 export ENABLE_CLAUDEAI_MCP_SERVERS=false
 # Nothing but the fake endpoint may be contacted.
 export DISABLE_AUTOUPDATER=1 CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 DISABLE_TELEMETRY=1
@@ -44,12 +47,12 @@ node -e '
 
 node "$HERE/fake-anthropic.mjs" "$FAKE_SCRIPT" "$FAKE_DIR" "$FAKE_PORT" > "$FAKE_DIR/fake.log" 2>&1 &
 FAKE_PID=$!
-trap '"$HERE/mock-env.sh" logout-all "$XDG_RUNTIME_DIR"; rm -rf "$XDG_RUNTIME_DIR"; kill "$FAKE_PID" 2>/dev/null || true' EXIT
+trap '"$CORE_HARNESS/mock-env.sh" logout-all "$XDG_RUNTIME_DIR"; rm -rf "$XDG_RUNTIME_DIR"; kill "$FAKE_PID" 2>/dev/null || true' EXIT
 for _ in $(seq 1 50); do (exec 3<>"/dev/tcp/127.0.0.1/$FAKE_PORT") 2>/dev/null && break; sleep 0.1; done
 echo "claude.sh: fake model on 127.0.0.1:$FAKE_PORT, requests in $FAKE_DIR" >&2
 
 cd "$MOCK_LOCAL_PROJECT"
-ISOLATE=(); [[ ${MOCK_ISOLATE:-1} == 0 ]] || ISOLATE=("$HERE/isolate.sh")
+ISOLATE=(); [[ ${MOCK_ISOLATE:-1} == 0 ]] || ISOLATE=("$CORE_HARNESS/isolate.sh")
 status=0
-"${ISOLATE[@]}" claude --plugin-dir "$REPO/claude-code" "$@" || status=$?
+"${ISOLATE[@]}" claude --plugin-dir "$REPO/plugin" "$@" || status=$?
 exit "$status"

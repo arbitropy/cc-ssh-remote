@@ -1,23 +1,23 @@
 /** Tool schemas, argument validation, and handlers. Handlers throw plain Errors; `callTool` turns them into isError results. */
 
-import type { RemoteChannel } from "../../src/ssh/openssh.ts";
+import type { RemoteChannel } from "ssh-remote-core/ssh/openssh";
 import { createReadStream, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, posix, resolve } from "node:path";
-import { probeMessage } from "../../src/ssh/verify.ts";
-import { quote } from "../../src/shell.ts";
-import { DEFAULT_MAX_BYTES, formatSize } from "../../src/truncate.ts";
+import { probeMessage } from "ssh-remote-core/ssh/verify";
+import { quote } from "ssh-remote-core/shell";
+import { DEFAULT_MAX_BYTES, formatSize } from "ssh-remote-core/truncate";
 import {
   applyProjectFields, configuredOutputLimits, saveCatalog, unknownProjectMessage, validateProjectName, type ProjectFields,
-} from "../../src/catalog.ts";
-import { formatMemoryEntries } from "../../src/memory.ts";
-import { formatSwitchContext, sameInstructionPaths } from "../../src/context.ts";
+} from "ssh-remote-core/catalog";
+import { formatMemoryEntries } from "ssh-remote-core/memory";
+import { formatSwitchContext, sameInstructionPaths } from "ssh-remote-core/context";
 import {
   DEFAULT_REMOTE_TIMEOUT_SECONDS, execRemote, isDirectoryMode, limitRemoteToolResult, openAbortableExec, OUTPUT_FOOTER_RESERVE_BYTES,
   REMOTE_SEARCH_TIMEOUT_SECONDS, remoteCommandLine, RemoteExecAccumulator, runExecChannel, sftpCall, sftpStat, untilAborted, withSftp, writeRemoteFileAtomic,
-} from "../../src/exec.ts";
-import { buildFindScript, buildGrepScript, FIND_DEFAULT_LIMIT, GrepCollector, grepLimits, GREP_DEFAULT_LIMIT, LineSplitter, parseFindOutput } from "../../src/remote-search.ts";
-import { MAX_COPY_BYTES, parseCopyEndpoint } from "../../src/copy.ts";
+} from "ssh-remote-core/exec";
+import { buildFindScript, buildGrepScript, FIND_DEFAULT_LIMIT, GrepCollector, grepLimits, GREP_DEFAULT_LIMIT, LineSplitter, parseFindOutput } from "ssh-remote-core/remote-search";
+import { MAX_COPY_BYTES, parseCopyEndpoint } from "ssh-remote-core/copy";
 import { formatSavedList } from "./format.ts";
 import { CONFIG_FILE } from "./paths.ts";
 import type { Session, SessionProject } from "./session.ts";

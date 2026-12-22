@@ -1,4 +1,4 @@
-/** Claude Code MCP server for pi-ssh-remote: one process per Claude Code session, speaking MCP over stdio. */
+/** Claude Code MCP server for cc-ssh-remote: one process per Claude Code session, speaking MCP over stdio. */
 
 import { chmodSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join } from "node:path";
@@ -6,10 +6,10 @@ import { fileURLToPath } from "node:url";
 import { Server } from "@modelcontextprotocol/sdk/server/index.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { CallToolRequestSchema, ElicitResultSchema, ErrorCode, ListToolsRequestSchema, McpError } from "@modelcontextprotocol/sdk/types.js";
-import { configuredOutputLimits, loadCatalog, migrateCatalogFile, type Catalog } from "../../src/catalog.ts";
-import { atomicWriteFileSync } from "../../src/atomic-write.ts";
-import { migrateMemories, projectMemoryPath, serverIdsForSsh } from "../../src/memory.ts";
-import { abortedError } from "../../src/exec.ts";
+import { configuredOutputLimits, loadCatalog, migrateCatalogFile, type Catalog } from "ssh-remote-core/catalog";
+import { atomicWriteFileSync } from "ssh-remote-core/atomic-write";
+import { migrateMemories, projectMemoryPath, serverIdsForSsh } from "ssh-remote-core/memory";
+import { abortedError } from "ssh-remote-core/exec";
 import pkg from "../../package.json" with { type: "json" };
 import { CONFIG_FILE, MEMORY_DIR, usableDir } from "./paths.ts";
 import { createSession, type Elicited } from "./session.ts";

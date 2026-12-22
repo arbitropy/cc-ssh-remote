@@ -1,11 +1,8 @@
-# Excludes installed dependencies, npm tarballs, logs, temporary files, task-delivery documents, and editor metadata from the pi-ssh-remote source repository.
+# Excludes installed dependencies, npm tarballs, logs, temporary files, and editor metadata from the cc-ssh-remote source repository.
+# plugin/dist/ is committed on purpose: the plugin runs the bundles without installing anything.
 node_modules/
 *.tgz
 *.log
 .DS_Store
 .vscode/
 .idea/
-docs/SPEC.md
-docs/CHECKLIST.md
-docs/DEBUGLOG.md
-docs/CHECKLOG.md

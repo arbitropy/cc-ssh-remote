@@ -3,14 +3,14 @@
  * Shares catalog, memory and session-state code with the MCP server; plain text out, exit 0 / 1 (error) / 2 (usage).
  */
 
-import { applyProjectFields, loadCatalog, parseAddArgs, parseEditArgs, saveCatalog, unknownProjectMessage, validateProjectName } from "../../src/catalog.ts";
-import { ensureProjectMemory, formatMemoryEntries, loadProjectMemory } from "../../src/memory.ts";
-import { quote } from "../../src/shell.ts";
+import { applyProjectFields, loadCatalog, parseAddArgs, parseEditArgs, saveCatalog, unknownProjectMessage, validateProjectName } from "ssh-remote-core/catalog";
+import { ensureProjectMemory, formatMemoryEntries, loadProjectMemory } from "ssh-remote-core/memory";
+import { quote } from "ssh-remote-core/shell";
 import { join } from "node:path";
-import { idleText } from "../../src/ssh/login-errors.ts";
-import { desktopPromptsAvailable } from "../../src/ssh/binary.ts";
-import { checkDirectory, probeDirectoryResult, probeFailure, probeMessage, type ProjectProbe } from "../../src/ssh/verify.ts";
-import type { LoginRoute } from "../../src/ssh/openssh.ts";
+import { idleText } from "ssh-remote-core/ssh/login-errors";
+import { desktopPromptsAvailable } from "ssh-remote-core/ssh/binary";
+import { checkDirectory, probeDirectoryResult, probeFailure, probeMessage, type ProjectProbe } from "ssh-remote-core/ssh/verify";
+import type { LoginRoute } from "ssh-remote-core/ssh/openssh";
 import { configFile, memoryDir, stateDir, usableDir } from "./paths.ts";
 import { formatSavedList, formatStatusline } from "./format.ts";
 import { SESSION_RULE } from "./text.ts";
@@ -62,7 +62,7 @@ const GUARD_NOTE = "Guard changes apply to the running Claude Code session at on
 
 /** Logs in like a connect (the terminal, a desktop dialog or nothing answers ssh's questions) and looks for the directory. */
 async function probeProject(name: string, ssh: string, cwd: string, dir: string): Promise<ProjectProbe> {
-  const { parseSshCommand } = await import("../../src/ssh/config.ts");
+  const { parseSshCommand } = await import("ssh-remote-core/ssh/config");
   const parsed = parseSshCommand(ssh);
   const transport = await openTransport(dir);
   try {
@@ -134,7 +134,7 @@ const isTerminal = (): boolean => !!process.stdin.isTTY && !!process.stderr.isTT
 const cliRoute = (): LoginRoute => isTerminal() ? { kind: "terminal" } : { kind: desktopPromptsAvailable() ? "desktop" : "none" };
 
 async function openTransport(dir: string) {
-  const { createOpenSsh } = await import("../../src/ssh/openssh.ts");
+  const { createOpenSsh } = await import("ssh-remote-core/ssh/openssh");
   return createOpenSsh({ legacyKnownHostsFile: join(dir, "ssh-remote-known-hosts.json") });
 }
 
@@ -146,7 +146,7 @@ async function login(words: string[], dir: string): Promise<string> {
   const project = catalog.projects[name];
   if (!project) throw new Error(unknownProjectMessage(catalog, name));
   if (!isTerminal()) throw new Error(`ssh-remote login asks its questions in the terminal: run it yourself in a terminal (stdin and stderr must be a terminal), for example \`ssh-remote login ${name}\`.`);
-  const { parseSshCommand } = await import("../../src/ssh/config.ts");
+  const { parseSshCommand } = await import("ssh-remote-core/ssh/config");
   const parsed = parseSshCommand(project.ssh);
   const transport = await openTransport(dir);
   try {
@@ -169,7 +169,7 @@ async function logout(words: string[], dir: string): Promise<string> {
     const catalog = loadCatalog(configFile(dir));
     const project = catalog.projects[name];
     if (!project) throw new Error(unknownProjectMessage(catalog, name));
-    const { parseSshCommand } = await import("../../src/ssh/config.ts");
+    const { parseSshCommand } = await import("ssh-remote-core/ssh/config");
     const parsed = parseSshCommand(project.ssh);
     return await transport.logout(parsed) ? `Ended the shared login for ${name} (${parsed.label}).` : `There was no shared login for ${name}.`;
   } finally { transport.dispose(); }

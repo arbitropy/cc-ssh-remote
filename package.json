@@ -1,0 +1,24 @@
+{
+  "name": "cc-ssh-remote",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Claude Code plugin for saved remote SSH projects.",
+  "type": "module",
+  "author": "Yutong Bian",
+  "license": "MIT",
+  "repository": "github:arbitropy/cc-ssh-remote",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "ssh-remote-core": "file:../ssh-remote-core"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "esbuild": "0.28.2"
+  }
+}

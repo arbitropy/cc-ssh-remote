@@ -2,7 +2,7 @@
 
 import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
-import { atomicWriteFileSync } from "../../src/atomic-write.ts";
+import { atomicWriteFileSync } from "ssh-remote-core/atomic-write";
 import { usableDir } from "./paths.ts";
 
 const MAX_LINES = 400;

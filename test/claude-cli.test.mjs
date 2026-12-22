@@ -1,4 +1,4 @@
-// The ssh-remote CLI and status line (claude-code/bin/ssh-remote, dist/cli.mjs), plus the server's status line launcher.
+// The ssh-remote CLI and status line (plugin/bin/ssh-remote, dist/cli.mjs), plus the server's status line launcher.
 // Everything runs against temp state and runtime directories; hosts are made to refuse at once (ssh config below), so no SSH login happens
 // here (the add/login/logout tests that do log in are in openssh.test.mjs).
 import test, { after } from "node:test";
@@ -12,10 +12,10 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const CLI = join(root, "claude-code", "bin", "ssh-remote");
-const SERVER = join(root, "claude-code", "dist", "server.mjs");
-const built = existsSync(CLI) && existsSync(join(root, "claude-code", "dist", "cli.mjs"));
-const t = (name, fn) => test(name, { skip: built ? false : "claude-code/dist/cli.mjs is not built (npm run build:claude)" }, fn);
+const CLI = join(root, "plugin", "bin", "ssh-remote");
+const SERVER = join(root, "plugin", "dist", "server.mjs");
+const built = existsSync(CLI) && existsSync(join(root, "plugin", "dist", "cli.mjs"));
+const t = (name, fn) => test(name, { skip: built ? false : "plugin/dist/cli.mjs is not built (npm run build)" }, fn);
 
 const temps = [];
 const tmp = (prefix) => { const dir = mkdtempSync(join(tmpdir(), prefix)); temps.push(dir); return dir; };
@@ -165,7 +165,7 @@ t("statusline: one line per session, never throws, fast", () => {
   assert.equal(line({ CLAUDE_PID: "5151" }), "ssh: prod●(ro) staging○ db●(confirm) bench○(ro)\n");
   // without CLAUDE_PID the parent process is the Claude Code process: run the bundle directly so the parent is this test
   writeSession(xdg, process.pid, { projects: [{ name: "p", cwd: "/", connected: true }] });
-  const direct = spawnSync(process.execPath, [join(root, "claude-code", "dist", "cli.mjs"), "statusline"], { env: e, encoding: "utf8", input: stdin });
+  const direct = spawnSync(process.execPath, [join(root, "plugin", "dist", "cli.mjs"), "statusline"], { env: e, encoding: "utf8", input: stdin });
   assert.equal(direct.stdout, "ssh: p●\n");
   // garbage in the session file, or an unreadable runtime dir: still silent and exit 0
   writeFileSync(join(xdg, `ssh-remote-claude-${uid}`, "6161.json"), "{not json");
@@ -198,7 +198,7 @@ test("server: writes the status line launcher into SSH_REMOTE_PLUGIN_DATA and sh
   await client.connect(transport);
   try {
     const launcher = join(data, "statusline.sh");
-    const expected = `#!/bin/sh\nexec node '${join(root, "claude-code", "dist", "cli.mjs")}' statusline\n`;
+    const expected = `#!/bin/sh\nexec node '${join(root, "plugin", "dist", "cli.mjs")}' statusline\n`;
     assert.equal(readFileSync(launcher, "utf8"), expected);
     assert.equal(statSync(launcher).mode & 0o777, 0o755);
     // the launcher prints the session line for the Claude Code process (this test is the server's parent)

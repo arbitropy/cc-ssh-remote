@@ -1,5 +1,5 @@
 // The committed Claude Code bundles must match what the sources build to, and the plugin files must be complete.
-// Run: npm run build:claude
+// Run: npm run build
 import test from "node:test";
 import assert from "node:assert/strict";
 import { accessSync, constants, existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
@@ -8,20 +8,20 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const plugin = join(root, "claude-code");
+const plugin = join(root, "plugin");
 const bundles = ["server.mjs", "cli.mjs", "askpass-helper.mjs"];
 const haveEsbuild = existsSync(join(root, "node_modules", "esbuild"));
 const json = (file) => JSON.parse(readFileSync(file, "utf8"));
 
-test("claude-code/dist bundles are up to date", { skip: haveEsbuild ? false : "esbuild is not installed" }, async () => {
-  const { buildClaude } = await import("../scripts/build-claude.mjs");
+test("plugin/dist bundles are up to date", { skip: haveEsbuild ? false : "esbuild is not installed" }, async () => {
+  const { buildPlugin } = await import("../scripts/build.mjs");
   const dir = mkdtempSync(join(tmpdir(), "claude-bundle-"));
   try {
-    await buildClaude(dir);
+    await buildPlugin(dir);
     for (const name of bundles) {
       const committed = join(plugin, "dist", name);
-      assert.ok(existsSync(committed), `claude-code/dist/${name} is missing: run npm run build:claude`);
-      assert.ok(readFileSync(join(dir, name)).equals(readFileSync(committed)), `claude-code/dist/${name} is stale: run npm run build:claude`);
+      assert.ok(existsSync(committed), `plugin/dist/${name} is missing: run npm run build`);
+      assert.ok(readFileSync(join(dir, name)).equals(readFileSync(committed)), `plugin/dist/${name} is stale: run npm run build`);
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
@@ -49,8 +49,10 @@ test("plugin manifest matches package.json and the files it needs exist", () => 
   for (const key of Object.keys(config)) assert.ok(JSON.stringify(mcp).includes(`\${user_config.${key}}`), `userConfig ${key} is not wired into .mcp.json`);
   assert.doesNotMatch(JSON.stringify(manifest), /known-hosts/);
   const market = json(join(root, ".claude-plugin", "marketplace.json"));
-  assert.equal(market.name, "pi-ssh-remote");
-  assert.equal(market.plugins[0].source, "./claude-code");
+  assert.equal(market.name, "cc-ssh-remote");
+  assert.equal(market.plugins[0].name, "ssh-remote");
+  assert.equal(market.plugins[0].source, "./plugin");
+  assert.equal(manifest.repository, "https://github.com/arbitropy/cc-ssh-remote");
   assert.equal(market.plugins[0].description, manifest.description);
 });
 

@@ -1,8 +1,8 @@
-// Which projects a Claude Code transcript used (claude-code/src/transcript.ts), from hand-written JSONL. Run: node --test test/claude-transcript.test.mjs
+// Which projects a Claude Code transcript used (plugin/src/transcript.ts), from hand-written JSONL. Run: node --test test/claude-transcript.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { usedProjects } from "../claude-code/src/transcript.ts";
-import { alreadyConnectedLine, chdirLine, connectedLine, cwdOfLine, describeProject, reconnectedLine, savedAndConnectedLine } from "../claude-code/src/text.ts";
+import { usedProjects } from "../plugin/src/transcript.ts";
+import { alreadyConnectedLine, chdirLine, connectedLine, cwdOfLine, describeProject, reconnectedLine, savedAndConnectedLine } from "../plugin/src/text.ts";
 
 const SAVED = { prod: "ssh mock-prod", staging: "ssh -p 2222 me@staging.example", gone: undefined };
 const saved = (name) => SAVED[name];

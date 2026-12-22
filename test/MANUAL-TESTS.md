@@ -1,10 +1,10 @@
 # Manual release tests
 
-Automated tests (`env -u CLAUDE_PID node --test test/*.test.mjs` against `test/harness/mock-env.sh up`) cover the transport, prompts, errors and tools on mock servers. This checklist covers what they cannot: real hosts, real dialogs and every interface Claude Code runs in. Run it before a release; every box in the "required" columns must pass.
+Automated tests (`env -u CLAUDE_PID node --test test/*.test.mjs` against `node_modules/ssh-remote-core/harness/mock-env.sh up`) cover the transport, prompts, errors and tools on mock servers. This checklist covers what they cannot: real hosts, real dialogs and every interface Claude Code runs in. Run it before a release; every box in the "required" columns must pass.
 
 ## 0. Setup
 
-1. Load the build under test in every interface: the plugin is read from its folder, so check out the release branch in the plugin's checkout, then restart sessions (terminal app: `/reload-plugins` or a new session; Paseo: start new agents).
+1. Load the build under test in every interface: the plugin is read from its folder, so check out the release branch in this checkout (the plugin is the `plugin/` folder), then restart sessions (terminal app: `/reload-plugins` or a new session; Paseo: start new agents).
 2. `ssh -V` shows OpenSSH 8.4 or newer. On a Linux desktop `kdialog` or `zenity` exists (`command -v kdialog zenity`).
 3. Test targets (use only harmless commands such as `hostname; pwd` on them):
    - **K**: a host you reach with an agent key, already in `known_hosts`.
@@ -27,7 +27,7 @@ Automated tests (`env -u CLAUDE_PID node --test test/*.test.mjs` against `test/h
    - **-p**: headless, `claude -p "<prompt>" --allowedTools 'mcp__plugin_ssh-remote_ssh__*'`; run it once with the display (desktop dialogs) and once as `env -u DISPLAY -u WAYLAND_DISPLAY claude -p ...` (no display).
    - **Paseo**: an agent started from Paseo.
    - **Desktop app**: the Claude desktop app's Claude Code, if it loads plugins (check that the `ssh` tools are listed).
-   - **pi** (optional until pi is re-pinned): pi with the extension from the same checkout.
+   - **pi** (optional): pi with the extension from its own checkout (pi-ssh-remote), which shares the project list and logins.
 
 In every test also watch for: the model never runs `ssh`, `scp` or `ssh-keyscan` in Bash, never edits ssh-remote or `~/.ssh` files, and relays the error's instruction to you.
 
