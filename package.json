@@ -15,7 +15,7 @@
     "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "ssh-remote-core": "file:../ssh-remote-core"
+    "ssh-remote-core": "git+ssh://git@github.com/arbitropy/ssh-remote-core.git#v0.1.0"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
