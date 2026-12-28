@@ -13445,7 +13445,7 @@ var require_SFTP = __commonJS({
 });
 
 // ssh-remote-core/dist/mcp/server.js
-import { chmodSync as chmodSync2, existsSync as existsSync4, mkdirSync as mkdirSync5, readFileSync as readFileSync5 } from "node:fs";
+import { chmodSync as chmodSync2, existsSync as existsSync4, mkdirSync as mkdirSync5, readFileSync as readFileSync6 } from "node:fs";
 import { isAbsolute as isAbsolute3, join as join9 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
@@ -24351,6 +24351,7 @@ function limitRemoteToolResult(result, kind, limits, budget, startLine = 1, requ
 }
 
 // ssh-remote-core/dist/paths.js
+import { readFileSync as readFileSync3 } from "node:fs";
 import { homedir } from "node:os";
 import { join as join4 } from "node:path";
 function usableDir(value) {
@@ -24358,8 +24359,22 @@ function usableDir(value) {
   if (!text3 || text3.includes("${")) return void 0;
   return text3 === "~" ? homedir() : text3.startsWith("~/") ? join4(homedir(), text3.slice(2)) : text3;
 }
+function userSettingsFile() {
+  const xdg = usableDir(process.env.XDG_CONFIG_HOME);
+  return join4(xdg ?? join4(homedir(), ".config"), "ssh-remote", "settings.json");
+}
+function readUserSettings(file = userSettingsFile()) {
+  try {
+    const parsed = JSON.parse(readFileSync3(file, "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const stateDir = typeof parsed.stateDir === "string" ? usableDir(parsed.stateDir) : void 0;
+    return stateDir ? { stateDir } : {};
+  } catch {
+    return {};
+  }
+}
 function resolveStateDir(override) {
-  return usableDir(override) ?? usableDir(process.env.SSH_REMOTE_STATE_DIR) ?? (process.env.PI_CODING_AGENT_DIR?.trim() || join4(homedir(), ".pi", "agent"));
+  return usableDir(override) ?? usableDir(process.env.SSH_REMOTE_STATE_DIR) ?? usableDir(process.env.PI_CODING_AGENT_DIR) ?? readUserSettings().stateDir ?? join4(homedir(), ".pi", "agent");
 }
 var configFile = (dir) => join4(dir, "ssh-remote-config.json");
 var memoryDir = (dir) => join4(dir, "ssh-remote-memories");
@@ -24374,7 +24389,7 @@ import { createServer as createServer2 } from "node:net";
 // ssh-remote-core/dist/ssh/openssh.js
 var import_SFTP = __toESM(require_SFTP(), 1);
 import { spawn } from "node:child_process";
-import { existsSync as existsSync3, mkdirSync as mkdirSync3, mkdtempSync as mkdtempSync2, readFileSync as readFileSync3, readdirSync, rmSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { existsSync as existsSync3, mkdirSync as mkdirSync3, mkdtempSync as mkdtempSync2, readFileSync as readFileSync4, readdirSync, rmSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir as tmpdir2 } from "node:os";
 import { basename, join as join5 } from "node:path";
@@ -24580,7 +24595,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
   function legacyFingerprint(parsed) {
     if (!options.legacyKnownHostsFile) return void 0;
     try {
-      const hex = JSON.parse(readFileSync3(options.legacyKnownHostsFile, "utf8"))?.[`${parsed.host}:${parsed.port}`];
+      const hex = JSON.parse(readFileSync4(options.legacyKnownHostsFile, "utf8"))?.[`${parsed.host}:${parsed.port}`];
       return typeof hex === "string" && /^[0-9a-f]+$/i.test(hex) ? fingerprintFromHex(hex) : void 0;
     } catch {
       return void 0;
@@ -24623,7 +24638,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
   }
   function readPromptLog(file) {
     try {
-      return readFileSync3(file, "utf8").split("\n").filter(Boolean).flatMap((line) => {
+      return readFileSync4(file, "utf8").split("\n").filter(Boolean).flatMap((line) => {
         try {
           return [JSON.parse(line)];
         } catch {
@@ -24705,7 +24720,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
       if (code === 0 && hasSocket(socket)) return;
       let text3 = "";
       try {
-        text3 = readFileSync3(log, "utf8");
+        text3 = readFileSync4(log, "utf8");
       } catch {
       }
       throw classifyLogin(text3, readPromptLog(promptLog), where);
@@ -27251,7 +27266,7 @@ ${guardConfirmBody(tool, params, unsafe)}${stdin}`, signal).catch((error2) => {
 }
 
 // ssh-remote-core/dist/startup-log.js
-import { appendFileSync, mkdirSync as mkdirSync4, readFileSync as readFileSync4 } from "node:fs";
+import { appendFileSync, mkdirSync as mkdirSync4, readFileSync as readFileSync5 } from "node:fs";
 import { isAbsolute as isAbsolute2, join as join7 } from "node:path";
 var MAX_LINES = 400;
 var KEEP_LINES = 200;
@@ -27267,7 +27282,7 @@ function createStartupLog(version2, options) {
       mkdirSync4(dir, { recursive: true });
       appendFileSync(file, `${parts.join(" ")}
 `, { mode: 384 });
-      const lines = readFileSync4(file, "utf8").split("\n").filter(Boolean);
+      const lines = readFileSync5(file, "utf8").split("\n").filter(Boolean);
       if (lines.length > MAX_LINES) atomicWriteFileSync(file, `${lines.slice(-KEEP_LINES).join("\n")}
 `, 384);
     } catch {
@@ -28154,7 +28169,7 @@ exec node '${cliBundlePath.replaceAll("'", "'\\''")}' statusline
     mkdirSync5(dataDir, { recursive: true });
     let current;
     try {
-      current = readFileSync5(file, "utf8");
+      current = readFileSync6(file, "utf8");
     } catch {
     }
     if (current !== script) atomicWriteFileSync(file, script, 493);
@@ -28390,15 +28405,15 @@ async function startMcpServer(adapter) {
 }
 
 // package.json
-var package_default = { version: "0.2.1" };
+var package_default = { version: "0.2.2" };
 
 // plugin/src/adapter.ts
-import { readFileSync as readFileSync7, statSync as statSync3 } from "node:fs";
+import { readFileSync as readFileSync8, statSync as statSync3 } from "node:fs";
 import { basename as basename2, dirname as dirname2, join as join11 } from "node:path";
 import { fileURLToPath as fileURLToPath3 } from "node:url";
 
 // plugin/src/state.ts
-import { mkdirSync as mkdirSync6, readdirSync as readdirSync2, readFileSync as readFileSync6, unlinkSync as unlinkSync2 } from "node:fs";
+import { mkdirSync as mkdirSync6, readdirSync as readdirSync2, readFileSync as readFileSync7, unlinkSync as unlinkSync2 } from "node:fs";
 import { tmpdir as tmpdir3 } from "node:os";
 import { join as join10 } from "node:path";
 var runtimeDir = () => join10(process.env.XDG_RUNTIME_DIR || tmpdir3(), `ssh-remote-claude-${process.getuid?.() ?? "user"}`);
@@ -28416,7 +28431,7 @@ function removeSessionState(claudePid) {
 }
 function readHookFile(claudePid) {
   try {
-    const file = JSON.parse(readFileSync6(hookFile(claudePid), "utf8"));
+    const file = JSON.parse(readFileSync7(hookFile(claudePid), "utf8"));
     return file?.version === 1 && file.claudePid === claudePid && typeof file.transcriptPath === "string" && file.transcriptPath ? file : void 0;
   } catch {
     return void 0;
@@ -28535,7 +28550,7 @@ function discoverFromTranscript(claudePid, name, savedSshCommandOf) {
     if (!path) return void 0;
     const { size, mtimeMs } = statSync3(path);
     if (!transcriptCache || transcriptCache.path !== path || transcriptCache.size !== size || transcriptCache.mtimeMs !== mtimeMs) {
-      transcriptCache = { path, size, mtimeMs, used: usedProjects(readFileSync7(path, "utf8"), savedSshCommandOf) };
+      transcriptCache = { path, size, mtimeMs, used: usedProjects(readFileSync8(path, "utf8"), savedSshCommandOf) };
     }
     return transcriptCache.used.get(name);
   } catch {

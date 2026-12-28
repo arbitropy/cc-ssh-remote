@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-28
+
+### Added
+
+- Support for host-agnostic `~/.config/ssh-remote/settings.json` (`{ "stateDir": "..." }`) via `ssh-remote-core` `v0.2.1`.
+
+### Changed
+
+- Updated `ssh-remote-core` to `v0.2.1`.
+
+### Fixed
+
+- None.
+
 ## [0.2.1] - 2026-12-28
 
 ### Added
@@ -39,6 +53,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - None.
 
-[Unreleased]: https://github.com/arbitropy/cc-ssh-remote/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/arbitropy/cc-ssh-remote/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/arbitropy/cc-ssh-remote/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/arbitropy/cc-ssh-remote/compare/0.2.0...v0.2.1
 [0.2.0]: https://github.com/arbitropy/cc-ssh-remote/commits/v0.2.0

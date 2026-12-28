@@ -6577,7 +6577,7 @@ __export(openssh_exports, {
   fingerprintFromHex: () => fingerprintFromHex
 });
 import { spawn } from "node:child_process";
-import { existsSync as existsSync3, mkdirSync as mkdirSync3, mkdtempSync, readFileSync as readFileSync3, readdirSync, rmSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { existsSync as existsSync3, mkdirSync as mkdirSync3, mkdtempSync, readFileSync as readFileSync4, readdirSync, rmSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { basename, join as join4 } from "node:path";
@@ -6668,7 +6668,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
   function legacyFingerprint(parsed) {
     if (!options.legacyKnownHostsFile) return void 0;
     try {
-      const hex = JSON.parse(readFileSync3(options.legacyKnownHostsFile, "utf8"))?.[`${parsed.host}:${parsed.port}`];
+      const hex = JSON.parse(readFileSync4(options.legacyKnownHostsFile, "utf8"))?.[`${parsed.host}:${parsed.port}`];
       return typeof hex === "string" && /^[0-9a-f]+$/i.test(hex) ? fingerprintFromHex(hex) : void 0;
     } catch {
       return void 0;
@@ -6711,7 +6711,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
   }
   function readPromptLog(file) {
     try {
-      return readFileSync3(file, "utf8").split("\n").filter(Boolean).flatMap((line) => {
+      return readFileSync4(file, "utf8").split("\n").filter(Boolean).flatMap((line) => {
         try {
           return [JSON.parse(line)];
         } catch {
@@ -6793,7 +6793,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
       if (code === 0 && hasSocket(socket)) return;
       let text2 = "";
       try {
-        text2 = readFileSync3(log, "utf8");
+        text2 = readFileSync4(log, "utf8");
       } catch {
       }
       throw classifyLogin(text2, readPromptLog(promptLog), where);
@@ -7693,6 +7693,7 @@ function probeMessage(verb, name, probe, summary) {
 }
 
 // ssh-remote-core/dist/paths.js
+import { readFileSync as readFileSync3 } from "node:fs";
 import { homedir } from "node:os";
 import { join as join3 } from "node:path";
 function usableDir(value) {
@@ -7700,8 +7701,22 @@ function usableDir(value) {
   if (!text2 || text2.includes("${")) return void 0;
   return text2 === "~" ? homedir() : text2.startsWith("~/") ? join3(homedir(), text2.slice(2)) : text2;
 }
+function userSettingsFile() {
+  const xdg = usableDir(process.env.XDG_CONFIG_HOME);
+  return join3(xdg ?? join3(homedir(), ".config"), "ssh-remote", "settings.json");
+}
+function readUserSettings(file = userSettingsFile()) {
+  try {
+    const parsed = JSON.parse(readFileSync3(file, "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const stateDir = typeof parsed.stateDir === "string" ? usableDir(parsed.stateDir) : void 0;
+    return stateDir ? { stateDir } : {};
+  } catch {
+    return {};
+  }
+}
 function resolveStateDir(override) {
-  return usableDir(override) ?? usableDir(process.env.SSH_REMOTE_STATE_DIR) ?? (process.env.PI_CODING_AGENT_DIR?.trim() || join3(homedir(), ".pi", "agent"));
+  return usableDir(override) ?? usableDir(process.env.SSH_REMOTE_STATE_DIR) ?? usableDir(process.env.PI_CODING_AGENT_DIR) ?? readUserSettings().stateDir ?? join3(homedir(), ".pi", "agent");
 }
 var configFile = (dir) => join3(dir, "ssh-remote-config.json");
 var memoryDir = (dir) => join3(dir, "ssh-remote-memories");
@@ -8416,7 +8431,7 @@ init_shell();
 var MAX_COPY_BYTES = 50 * 1024 * 1024;
 
 // plugin/src/state.ts
-import { mkdirSync as mkdirSync4, readdirSync as readdirSync2, readFileSync as readFileSync4, unlinkSync as unlinkSync2 } from "node:fs";
+import { mkdirSync as mkdirSync4, readdirSync as readdirSync2, readFileSync as readFileSync5, unlinkSync as unlinkSync2 } from "node:fs";
 import { tmpdir as tmpdir2 } from "node:os";
 import { join as join5 } from "node:path";
 var runtimeDir = () => join5(process.env.XDG_RUNTIME_DIR || tmpdir2(), `ssh-remote-claude-${process.getuid?.() ?? "user"}`);
@@ -8433,7 +8448,7 @@ var alive = (pid) => {
 };
 function readSessionState(claudePid2) {
   try {
-    const state = JSON.parse(readFileSync4(sessionFile(claudePid2), "utf8"));
+    const state = JSON.parse(readFileSync5(sessionFile(claudePid2), "utf8"));
     return alive(state.serverPid) ? state : void 0;
   } catch {
     return void 0;
