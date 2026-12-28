@@ -6,10 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-28
+
+### Added
+
+- None.
+
 ### Changed
 
-- Migrated the plugin to a thin Claude Code adapter over `ssh-remote-core`'s shared session runtime, MCP server engine, and CLI core.
+- Migrated the plugin to a thin Claude Code adapter over `ssh-remote-core` `v0.2.0`'s shared session runtime, MCP server engine, and CLI core.
 - Remote instruction discovery now uses the shared rule loading `AGENTS.override.md`/`AGENTS.md`/`AGENTS.MD`, `CLAUDE.md`/`CLAUDE.MD`, and `GEMINI.md`/`GEMINI.MD` per directory.
+
+### Fixed
+
+- None.
 
 ## [0.2.0] - Unreleased
 
@@ -29,5 +39,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 - None.
 
-[Unreleased]: https://github.com/arbitropy/cc-ssh-remote/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/arbitropy/cc-ssh-remote/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/arbitropy/cc-ssh-remote/compare/0.2.0...v0.2.1
 [0.2.0]: https://github.com/arbitropy/cc-ssh-remote/commits/v0.2.0

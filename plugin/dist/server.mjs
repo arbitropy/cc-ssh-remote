@@ -28390,7 +28390,7 @@ async function startMcpServer(adapter) {
 }
 
 // package.json
-var package_default = { version: "0.2.0" };
+var package_default = { version: "0.2.1" };
 
 // plugin/src/adapter.ts
 import { readFileSync as readFileSync7, statSync as statSync3 } from "node:fs";

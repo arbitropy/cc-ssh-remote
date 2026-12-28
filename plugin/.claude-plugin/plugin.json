@@ -1,6 +1,6 @@
 {
   "name": "ssh-remote",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Work on saved remote SSH projects from Claude Code: remote read/edit/write/bash/grep/glob tools, per-project instructions and memory, readonly/confirm guards. The project list is shared with the pi extension pi-ssh-remote.",
   "author": {
     "name": "arbitropy"
