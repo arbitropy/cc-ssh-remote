@@ -42,7 +42,7 @@ claude plugin install ssh-remote@cc-ssh-remote
 - `bash`：在项目目录运行命令。读文件内容请用 `read`（保留开头，可用 `offset` 翻页），不要用 `bash` 的输出。`timeout` 单位为毫秒（默认 120000，最大 3600000，即 1 小时，更大的值会被截为最大值）；可选的 `stdin_file` 把本机文件（最大 50 MB）流式送入命令的标准输入，例如 `psql -f -` 的 SQL，无需内联到命令里；不带它时标准输入立即结束（EOF），读标准输入的命令不会卡住。
 - `grep`、`glob`：用 ripgrep 搜索内容（遵守 `.gitignore`；回退的 `grep -r` 跳过 `.git` 和 `node_modules`），用 fd 或 find 按 glob 搜索文件（跳过 `.git` 和 `node_modules`）。
 
-连接时会返回该项目的指令文件（从项目目录到 `/` 的每个目录，取第一个 `AGENTS.override.md`/`AGENTS.md`/`AGENTS.MD`，以及第一个 `CLAUDE.md`/`CLAUDE.MD`，两者都存在时都会加载，最外层目录在前）和记忆。Claude 应在整个会话期间保持连接（连接是池化的）：重新连接一个指令和记忆都没有变化的项目时，只返回一行 `unchanged since HH:MM UTC`，不再重发。
+连接时会返回该项目的指令文件（从项目目录到 `/` 的每个目录，按顺序取第一个 `AGENTS.override.md`/`AGENTS.md`/`AGENTS.MD`、第一个 `CLAUDE.md`/`CLAUDE.MD` 和第一个 `GEMINI.md`/`GEMINI.MD`，存在时都会加载，最外层目录在前）和记忆。Claude 应在整个会话期间保持连接（连接是池化的）：重新连接一个指令和记忆都没有变化的项目时，只返回一行 `unchanged since HH:MM UTC`，不再重发。
 
 ### 重启后自动重连
 

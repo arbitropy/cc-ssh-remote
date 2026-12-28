@@ -6577,9 +6577,9 @@ __export(openssh_exports, {
   fingerprintFromHex: () => fingerprintFromHex
 });
 import { spawn } from "node:child_process";
-import { existsSync as existsSync3, mkdirSync as mkdirSync4, mkdtempSync, readFileSync as readFileSync4, readdirSync as readdirSync2, rmSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
+import { existsSync as existsSync3, mkdirSync as mkdirSync3, mkdtempSync, readFileSync as readFileSync3, readdirSync, rmSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { createServer } from "node:net";
-import { tmpdir as tmpdir2 } from "node:os";
+import { tmpdir } from "node:os";
 import { basename, join as join4 } from "node:path";
 import { Duplex, PassThrough } from "node:stream";
 import { fileURLToPath } from "node:url";
@@ -6612,7 +6612,7 @@ function createOpenSsh(options = {}) {
   };
   function privateRoot() {
     if (privateDir) return privateDir;
-    const dir = mkdtempSync(join4(tmpdir2(), "ssh-remote-"));
+    const dir = mkdtempSync(join4(tmpdir(), "ssh-remote-"));
     privateDir = dir;
     const helper = options.askpassHelper ?? defaultHelper();
     wrapper = join4(dir, "ssh-remote-askpass");
@@ -6668,7 +6668,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
   function legacyFingerprint(parsed) {
     if (!options.legacyKnownHostsFile) return void 0;
     try {
-      const hex = JSON.parse(readFileSync4(options.legacyKnownHostsFile, "utf8"))?.[`${parsed.host}:${parsed.port}`];
+      const hex = JSON.parse(readFileSync3(options.legacyKnownHostsFile, "utf8"))?.[`${parsed.host}:${parsed.port}`];
       return typeof hex === "string" && /^[0-9a-f]+$/i.test(hex) ? fingerprintFromHex(hex) : void 0;
     } catch {
       return void 0;
@@ -6711,7 +6711,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
   }
   function readPromptLog(file) {
     try {
-      return readFileSync4(file, "utf8").split("\n").filter(Boolean).flatMap((line) => {
+      return readFileSync3(file, "utf8").split("\n").filter(Boolean).flatMap((line) => {
         try {
           return [JSON.parse(line)];
         } catch {
@@ -6751,7 +6751,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
     }
     const root = privateRoot();
     const dir = join4(root, `a${++attempts}`);
-    mkdirSync4(dir, { mode: 448 });
+    mkdirSync3(dir, { mode: 448 });
     const log = join4(dir, "ssh.log");
     const promptLog = join4(dir, "prompts.jsonl");
     let ipc;
@@ -6793,7 +6793,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
       if (code === 0 && hasSocket(socket)) return;
       let text2 = "";
       try {
-        text2 = readFileSync4(log, "utf8");
+        text2 = readFileSync3(log, "utf8");
       } catch {
       }
       throw classifyLogin(text2, readPromptLog(promptLog), where);
@@ -7167,7 +7167,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
         return 0;
       }
       let ended = 0;
-      for (const name of existsSync3(dir) ? readdirSync2(dir) : []) {
+      for (const name of existsSync3(dir) ? readdirSync(dir) : []) {
         const path = join4(dir, name);
         if (!hasSocket(path)) continue;
         const result = await run(["-F", "/dev/null", "-O", "exit", "-o", `ControlPath=${path}`, "dummy"], { timeoutMs: LOGIN_CHECK_TIMEOUT_MS }).catch(() => ({ code: 1 }));
@@ -7589,11 +7589,10 @@ function unknownProjectMessage(catalog, query) {
   return `No remote project named "${query}". Did you mean: ${list2}? Use the exact name.`;
 }
 
-// plugin/src/cli.ts
+// ssh-remote-core/dist/cli-core.js
 init_shell();
 init_login_errors();
 init_binary();
-import { join as join5 } from "node:path";
 
 // ssh-remote-core/dist/ssh/verify.js
 import { posix } from "node:path";
@@ -7693,25 +7692,22 @@ function probeMessage(verb, name, probe, summary) {
   }
 }
 
-// plugin/src/paths.ts
-import { tmpdir, homedir } from "node:os";
+// ssh-remote-core/dist/paths.js
+import { homedir } from "node:os";
 import { join as join3 } from "node:path";
 function usableDir(value) {
   const text2 = value?.trim();
   if (!text2 || text2.includes("${")) return void 0;
   return text2 === "~" ? homedir() : text2.startsWith("~/") ? join3(homedir(), text2.slice(2)) : text2;
 }
-var stateDir = () => usableDir(process.env.SSH_REMOTE_STATE_DIR) ?? (process.env.PI_CODING_AGENT_DIR?.trim() || join3(homedir(), ".pi", "agent"));
+function resolveStateDir(override) {
+  return usableDir(override) ?? usableDir(process.env.SSH_REMOTE_STATE_DIR) ?? (process.env.PI_CODING_AGENT_DIR?.trim() || join3(homedir(), ".pi", "agent"));
+}
 var configFile = (dir) => join3(dir, "ssh-remote-config.json");
 var memoryDir = (dir) => join3(dir, "ssh-remote-memories");
-var CONFIG_FILE = configFile(stateDir());
-var MEMORY_DIR = memoryDir(stateDir());
-var KNOWN_HOSTS_FILE = join3(stateDir(), "ssh-remote-known-hosts.json");
-var runtimeDir = () => join3(process.env.XDG_RUNTIME_DIR || tmpdir(), `ssh-remote-claude-${process.getuid?.() ?? "user"}`);
-var sessionFile = (claudePid2) => join3(runtimeDir(), `${claudePid2}.json`);
-var hookFile = (claudePid2) => join3(runtimeDir(), `${claudePid2}.hook.json`);
+var knownHostsFile = (dir) => join3(dir, "ssh-remote-known-hosts.json");
 
-// plugin/src/format.ts
+// ssh-remote-core/dist/format.js
 var NO_PROJECTS_HINT = "No remote projects are saved. Ask the user for name, ssh command and directory, or let them run: ssh-remote add NAME SSH CWD";
 function formatSavedList(projects, stateOf, empty = NO_PROJECTS_HINT) {
   const names = Object.keys(projects);
@@ -7732,67 +7728,9 @@ function formatStatusline(projects) {
   return `ssh: ${items.join(" ")}`;
 }
 
-// plugin/src/text.ts
-var SESSION_RULE = "ssh-remote plugin: for saved remote SSH projects use its tools (mcp__plugin_ssh-remote_ssh__*). If they are missing or keep failing, tell the user (in the terminal app, /mcp reconnects them); do not work around them with ssh or scp in Bash.";
-
-// plugin/src/state.ts
-import { mkdirSync as mkdirSync3, readdirSync, readFileSync as readFileSync3, unlinkSync as unlinkSync2 } from "node:fs";
-var alive = (pid) => {
-  if (typeof pid !== "number" || !Number.isInteger(pid) || pid <= 0) return false;
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return error.code === "EPERM";
-  }
-};
-function readSessionState(claudePid2) {
-  try {
-    const state = JSON.parse(readFileSync3(sessionFile(claudePid2), "utf8"));
-    return alive(state.serverPid) ? state : void 0;
-  } catch {
-    return void 0;
-  }
-}
-function writeHookFile(file) {
-  mkdirSync3(runtimeDir(), { recursive: true, mode: 448 });
-  atomicWriteFileSync(hookFile(file.claudePid), JSON.stringify(file) + "\n", 384);
-}
-function pruneHookFiles(keepPid) {
-  try {
-    for (const name of readdirSync(runtimeDir())) {
-      const pid = /^(\d+)\.hook\.json$/.exec(name)?.[1];
-      if (pid && Number(pid) !== keepPid && !alive(Number(pid))) {
-        try {
-          unlinkSync2(hookFile(Number(pid)));
-        } catch {
-        }
-      }
-    }
-  } catch {
-  }
-}
-
-// plugin/src/cli.ts
-var USAGE = `Usage: ssh-remote [list]
-       ssh-remote add NAME SSH CWD [NOTE...]
-       ssh-remote edit NAME key=value...    (keys: ssh, cwd, note, guard, local, forwards; "key=" clears it)
-       ssh-remote remove NAME
-       ssh-remote memory NAME
-       ssh-remote login NAME                (log in to the project's host in this terminal; every session then shares the login)
-       ssh-remote logout [NAME]             (end the shared login of one project's host, or all shared logins)
-       ssh-remote status                    (this Claude Code session's projects)
-       ssh-remote statusline                (one line for Claude Code's statusLine command)
-       ssh-remote session-start             (used by the plugin's SessionStart hook)
-       ssh-remote help`;
+// ssh-remote-core/dist/cli-core.js
 var UsageError = class extends Error {
 };
-var claudePid = () => {
-  const pid = Number(process.env.CLAUDE_PID);
-  return Number.isInteger(pid) && pid > 0 ? pid : void 0;
-};
-var currentSession = (pid = claudePid()) => pid ? readSessionState(pid) : void 0;
-var resolveStateDir = (session) => usableDir(process.env.SSH_REMOTE_STATE_DIR) ?? (session?.stateDir || stateDir());
 var asArgString = (words) => words.map(quote).join(" ");
 var forCli = (error) => {
   if (error instanceof UsageError) return error;
@@ -7800,13 +7738,49 @@ var forCli = (error) => {
   const cli = message.replace(/\/remote /g, "ssh-remote ");
   return /^Usage:/.test(cli) ? new UsageError(cli) : new Error(cli);
 };
+var isTerminal = () => !!process.stdin.isTTY && !!process.stderr.isTTY;
+var cliRoute = () => isTerminal() ? { kind: "terminal" } : { kind: desktopPromptsAvailable() ? "desktop" : "none" };
+async function openTransport(dir) {
+  const { createOpenSsh: createOpenSsh2 } = await Promise.resolve().then(() => (init_openssh(), openssh_exports));
+  return createOpenSsh2({ legacyKnownHostsFile: knownHostsFile(dir) });
+}
+var drainStdin = (ms) => new Promise((resolve) => {
+  if (process.stdin.isTTY) return resolve();
+  const done = () => {
+    clearTimeout(timer);
+    process.stdin.destroy();
+    resolve();
+  };
+  const timer = setTimeout(done, ms);
+  process.stdin.on("data", () => {
+  });
+  process.stdin.on("end", done);
+  process.stdin.on("error", done);
+  process.stdin.resume();
+});
+var readStdin = (ms) => new Promise((resolve) => {
+  if (process.stdin.isTTY) return resolve("");
+  let data = "";
+  const done = () => {
+    clearTimeout(timer);
+    process.stdin.destroy();
+    resolve(data);
+  };
+  const timer = setTimeout(done, ms);
+  process.stdin.setEncoding("utf8");
+  process.stdin.on("data", (chunk) => {
+    data += chunk;
+  });
+  process.stdin.on("end", done);
+  process.stdin.on("error", done);
+  process.stdin.resume();
+});
 function list(session, dir) {
   const catalog = loadCatalog(configFile(dir));
   const inSession = new Map((session?.projects ?? []).map((p) => [p.name, p]));
   return `State: ${dir}
 ${formatSavedList(catalog.projects, (name) => inSession.get(name), "No remote projects are saved. Add one with: ssh-remote add NAME SSH CWD")}`;
 }
-var GUARD_NOTE = "Guard changes apply to the running Claude Code session at once.";
 async function probeProject(name, ssh, cwd, dir) {
   const { parseSshCommand: parseSshCommand2 } = await Promise.resolve().then(() => (init_config(), config_exports));
   const parsed = parseSshCommand2(ssh);
@@ -7824,7 +7798,7 @@ async function probeProject(name, ssh, cwd, dir) {
     transport.dispose();
   }
 }
-async function add(words, dir) {
+async function add(words, dir, adapter) {
   const { name, fields } = parseAddArgs(asArgString(words));
   validateProjectName(name);
   const catalog = loadCatalog(configFile(dir));
@@ -7835,9 +7809,9 @@ async function add(words, dir) {
   catalog.projects[name] = project;
   saveCatalog(configFile(dir), catalog);
   if (probe.kind !== "ok") return probeMessage("add", name, probe, "");
-  return `Saved remote project ${name} (${project.ssh}, ${project.cwd}). The login and the directory work; ask Claude to connect it (remote connect ${name}).`;
+  return `Saved remote project ${name} (${project.ssh}, ${project.cwd}). The login and the directory work; ${adapter.connectHint(name)}.`;
 }
-async function edit(words, dir, session) {
+async function edit(words, dir, session, adapter) {
   const { name, fields } = parseEditArgs(asArgString(words));
   const catalog = loadCatalog(configFile(dir));
   const existing = catalog.projects[name];
@@ -7845,7 +7819,7 @@ async function edit(words, dir, session) {
   const updated = applyProjectFields(existing, fields);
   const connected = session?.projects.some((p) => p.name === name && p.connected) === true;
   if (updated.ssh !== existing.ssh && connected) throw new Error(`Project ${name} is connected; disconnect it before changing ssh`);
-  const guardNote = fields.guard !== void 0 ? ` ${GUARD_NOTE}` : "";
+  const guardNote = fields.guard !== void 0 ? ` ${adapter.guardNote ?? `Guard changes apply to the running ${adapter.hostName} session at once.`}` : "";
   const summary = `Updated remote project ${name} (${updated.ssh}, ${updated.cwd}${updated.note ? `; ${updated.note}` : ""}).${guardNote}`;
   const probe = !connected && (updated.ssh !== existing.ssh || updated.cwd !== existing.cwd) ? await probeProject(name, updated.ssh, updated.cwd, dir) : void 0;
   if (probe?.kind === "missing-dir") throw new Error(probeMessage("edit", name, probe, summary));
@@ -7853,14 +7827,14 @@ async function edit(words, dir, session) {
   saveCatalog(configFile(dir), catalog);
   return probe && probe.kind !== "ok" ? probeMessage("edit", name, probe, summary) : summary;
 }
-function remove(words, dir) {
+function remove(words, dir, adapter) {
   if (words.length !== 1) throw new UsageError("Usage: ssh-remote remove NAME");
   const name = words[0];
   const catalog = loadCatalog(configFile(dir));
   if (!catalog.projects[name]) throw new Error(unknownProjectMessage(catalog, name));
   delete catalog.projects[name];
   saveCatalog(configFile(dir), catalog);
-  return `Removed remote project ${name}; its memory file was kept. A running Claude Code session keeps its connection to it until it disconnects or ends.`;
+  return `Removed remote project ${name}; its memory file was kept. A running ${adapter.hostName} session keeps its connection to it until it disconnects or ends.`;
 }
 function memory(words, dir) {
   if (words.length !== 1) throw new UsageError("Usage: ssh-remote memory NAME");
@@ -7878,13 +7852,7 @@ function memory(words, dir) {
   return `Memory for ${name}: ${path}
 ${formatMemoryEntries(entries)}`;
 }
-var isTerminal = () => !!process.stdin.isTTY && !!process.stderr.isTTY;
-var cliRoute = () => isTerminal() ? { kind: "terminal" } : { kind: desktopPromptsAvailable() ? "desktop" : "none" };
-async function openTransport(dir) {
-  const { createOpenSsh: createOpenSsh2 } = await Promise.resolve().then(() => (init_openssh(), openssh_exports));
-  return createOpenSsh2({ legacyKnownHostsFile: join5(dir, "ssh-remote-known-hosts.json") });
-}
-async function login(words, dir) {
+async function login(words, dir, adapter) {
   if (words.length !== 1) throw new UsageError("Usage: ssh-remote login NAME");
   const name = words[0];
   const catalog = loadCatalog(configFile(dir));
@@ -7897,7 +7865,8 @@ async function login(words, dir) {
   try {
     if (await transport.isLoggedIn(parsed)) return `Already logged in to ${name}.`;
     await transport.login(parsed, { kind: "terminal" });
-    return `Logged in to ${name} (${parsed.label}). Claude Code and pi sessions share this login until it has been idle for ${idleText(transport.loginIdle)}.`;
+    const sharedNote = adapter.loginSharedNote ?? `${adapter.hostName} and pi sessions share this login`;
+    return `Logged in to ${name} (${parsed.label}). ${sharedNote} until it has been idle for ${idleText(transport.loginIdle)}.`;
   } finally {
     transport.dispose();
   }
@@ -7921,25 +7890,595 @@ async function logout(words, dir) {
     transport.dispose();
   }
 }
-function status(session) {
-  if (!session) return "No ssh-remote session for this Claude Code process.";
+async function status(session, adapter) {
+  if (adapter.status) return await adapter.status(session);
+  if (!session) return `No ssh-remote session for this ${adapter.hostName} process.`;
   const rows = session.projects.map((p) => `${p.name} | ${p.cwd} | ${p.connected ? "connected" : "disconnected"}${p.guard ? ` | guard: ${p.guard}` : ""}`);
   return [`State: ${session.stateDir}`, ...rows.length ? rows : ["No projects connected in this session yet."]].join("\n");
 }
-var drainStdin = (ms) => new Promise((resolve) => {
-  if (process.stdin.isTTY) return resolve();
-  const done = () => {
-    clearTimeout(timer);
-    process.stdin.destroy();
-    resolve();
+async function runCli(argv, adapter) {
+  const [command = "list", ...rest] = argv;
+  if (command === "help" || command === "--help" || command === "-h") {
+    console.log(adapter.usage);
+    return 0;
+  }
+  if (command === "statusline" && adapter.statusline) {
+    await adapter.statusline();
+    return 0;
+  }
+  if (adapter.extraCommands && Object.hasOwn(adapter.extraCommands, command)) {
+    const code = await adapter.extraCommands[command](rest);
+    return typeof code === "number" ? code : 0;
+  }
+  const session = adapter.currentSession();
+  const dir = adapter.resolveStateDir(session);
+  try {
+    switch (command) {
+      case "list":
+        console.log(list(session, dir));
+        return 0;
+      case "add":
+        console.log(await add(rest, dir, adapter));
+        return 0;
+      case "edit":
+        console.log(await edit(rest, dir, session, adapter));
+        return 0;
+      case "remove":
+        console.log(remove(rest, dir, adapter));
+        return 0;
+      case "memory":
+        console.log(memory(rest, dir));
+        return 0;
+      case "login":
+        console.log(await login(rest, dir, adapter));
+        return 0;
+      case "logout":
+        console.log(await logout(rest, dir));
+        return 0;
+      case "status":
+        console.log(await status(session, adapter));
+        return 0;
+      default:
+        throw new UsageError(`Unknown command "${command}".
+${adapter.usage}`);
+    }
+  } catch (error) {
+    const failure = forCli(error);
+    console.error(`ssh-remote: ${failure.message}`);
+    return failure instanceof UsageError ? 2 : 1;
+  }
+}
+
+// plugin/src/adapter.ts
+init_binary();
+init_config();
+
+// ssh-remote-core/dist/session.js
+init_shell();
+init_config();
+init_openssh();
+init_login_errors();
+
+// ssh-remote-core/dist/context.js
+init_shell();
+var MAX_INSTRUCTION_FILE_BYTES = 32 * 1024;
+var MAX_INSTRUCTION_TOTAL_BYTES = 64 * 1024;
+var CONTEXT_MAX_AGE_MS = 5 * 6e4;
+
+// ssh-remote-core/dist/pool.js
+init_shell();
+init_config();
+init_openssh();
+
+// ssh-remote-core/dist/guard.js
+var isShortCluster = (arg) => /^-[^-]/.test(arg);
+var clusterHas = (args, chars) => args.some((arg) => isShortCluster(arg) && [...arg.slice(1)].some((c) => chars.includes(c)));
+var hasLong = (args, ...names) => args.some((arg) => names.some((n) => arg === n || arg.startsWith(`${n}=`)));
+var hasPrefix = (args, ...prefixes) => args.some((arg) => prefixes.some((p) => arg.startsWith(p)));
+function firstPositional(args, spec, scanAll = false) {
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (!arg.startsWith("-") || arg === "-") {
+      if (scanAll) continue;
+      return i;
+    }
+    const name = arg.startsWith("--") && arg.includes("=") ? arg.slice(0, arg.indexOf("=")) : arg;
+    if (spec.value?.includes(name)) {
+      if (name === arg) i++;
+      continue;
+    }
+    if (spec.value?.includes(arg.slice(0, 2)) && !arg.startsWith("--")) continue;
+    if (spec.bool?.includes(name)) continue;
+    if (spec.shortBool && isShortCluster(arg) && [...arg.slice(1)].every((c) => spec.shortBool.includes(c))) continue;
+    return -1;
+  }
+  return args.length;
+}
+function positionals(args, valueFlags) {
+  const out = [];
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--") {
+      out.push(...args.slice(i + 1));
+      break;
+    }
+    if (arg.startsWith("-") && arg !== "-") {
+      if (valueFlags.includes(arg)) i++;
+      continue;
+    }
+    out.push(arg);
+  }
+  return out;
+}
+var SED_SIMPLE = "pPdDnNgGhHx=";
+function sedScriptSafe(script) {
+  let i = 0;
+  const n = script.length;
+  const skipSpace = () => {
+    while (i < n && /[ \t]/.test(script[i])) i++;
   };
-  const timer = setTimeout(done, ms);
-  process.stdin.on("data", () => {
-  });
-  process.stdin.on("end", done);
-  process.stdin.on("error", done);
-  process.stdin.resume();
-});
+  const section = (delim) => {
+    while (i < n) {
+      const c = script[i++];
+      if (c === "\\") {
+        i++;
+        continue;
+      }
+      if (c === delim) return true;
+    }
+    return false;
+  };
+  const address = () => {
+    const c = script[i];
+    if (c !== void 0 && /\d/.test(c)) {
+      while (i < n && /\d/.test(script[i])) i++;
+      if (script[i] === "~") {
+        i++;
+        while (i < n && /\d/.test(script[i])) i++;
+      }
+      return true;
+    }
+    if (c === "$") {
+      i++;
+      return true;
+    }
+    let delim;
+    if (c === "/") {
+      delim = "/";
+      i++;
+    } else if (c === "\\" && n > i + 1 && !/[\s\\]/.test(script[i + 1])) {
+      delim = script[i + 1];
+      i += 2;
+    }
+    if (delim === void 0) return false;
+    if (!section(delim)) return false;
+    while (script[i] === "I" || script[i] === "M") i++;
+    return true;
+  };
+  for (; ; ) {
+    while (i < n && /[\s;]/.test(script[i])) i++;
+    if (i >= n) return true;
+    if (address()) {
+      skipSpace();
+      if (script[i] === ",") {
+        i++;
+        skipSpace();
+        if (script[i] === "+" || script[i] === "~") {
+          i++;
+          if (!/\d/.test(script[i] ?? "")) return false;
+          while (i < n && /\d/.test(script[i])) i++;
+        } else if (!address()) return false;
+      }
+    }
+    skipSpace();
+    while (script[i] === "!") {
+      i++;
+      skipSpace();
+    }
+    const cmd = script[i++];
+    if (cmd === void 0) return false;
+    if (SED_SIMPLE.includes(cmd)) {
+    } else if (cmd === "l" || cmd === "q" || cmd === "Q") {
+      while (i < n && /\d/.test(script[i])) i++;
+    } else if (cmd === "{" || cmd === "}") continue;
+    else if (cmd === "s" || cmd === "y") {
+      const delim = script[i++];
+      if (delim === void 0 || /[\s\\]/.test(delim) || !section(delim) || !section(delim)) return false;
+      if (cmd === "s") while (i < n && /[gpiImM\d]/.test(script[i])) i++;
+    } else return false;
+    skipSpace();
+    if (i < n && !/[;\n}]/.test(script[i])) return false;
+  }
+}
+function sedSafe(args) {
+  let script;
+  let haveScript = false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--") {
+      if (!haveScript && args[i + 1] !== void 0) {
+        script = args[i + 1];
+        haveScript = true;
+      }
+      break;
+    }
+    if (arg.startsWith("--")) {
+      const name = arg.includes("=") ? arg.slice(0, arg.indexOf("=")) : arg;
+      if (name === "--expression") {
+        const value = arg.includes("=") ? arg.slice(arg.indexOf("=") + 1) : args[++i];
+        if (value === void 0 || !sedScriptSafe(value)) return false;
+        haveScript = true;
+      } else if (name === "--line-length") {
+        if (name === arg) i++;
+      } else if (!["--quiet", "--silent", "--regexp-extended", "--separate", "--unbuffered", "--null-data", "--debug", "--posix", "--sandbox", "--follow-symlinks"].includes(arg)) return false;
+      continue;
+    }
+    if (isShortCluster(arg)) {
+      for (let c = 1; c < arg.length; c++) {
+        const flag = arg[c];
+        if (flag === "e") {
+          const rest = arg.slice(c + 1);
+          const value = rest || args[++i];
+          if (value === void 0 || !sedScriptSafe(value)) return false;
+          haveScript = true;
+          break;
+        }
+        if (flag === "l") {
+          if (c === arg.length - 1) i++;
+          break;
+        }
+        if (!"nErsuz".includes(flag)) return false;
+      }
+      continue;
+    }
+    if (!haveScript) {
+      script = arg;
+      haveScript = true;
+    }
+  }
+  return haveScript && (script === void 0 || sedScriptSafe(script));
+}
+function awkSafe(args) {
+  if (hasLong(args, "--include", "--load", "--file", "--source", "--exec") || clusterHas(args, "ifWl")) return false;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "-v" || arg === "-F") {
+      i++;
+      continue;
+    }
+    if (/^-[vF]./.test(arg)) continue;
+    if (/system\s*\(|getline|@include|@load/.test(arg)) return false;
+    if (arg.replace(/\|\|/g, "").includes("|")) return false;
+    if (arg.replace(/>=/g, "").includes(">")) return false;
+  }
+  return true;
+}
+function findSafe(args) {
+  return !args.some((arg) => /^-(delete|exec|execdir|ok|okdir|fprint0?|fprintf|fls)$/.test(arg));
+}
+function sortSafe(args) {
+  return !clusterHas(args, "o") && !hasLong(args, "--output", "--compress-program");
+}
+function uniqSafe(args) {
+  return positionals(args, ["-f", "-s", "-w", "--skip-fields", "--skip-chars", "--check-chars"]).length <= 1;
+}
+function ssSafe(args) {
+  return !clusterHas(args, "K") && !hasLong(args, "--kill");
+}
+function dmesgSafe(args) {
+  return !clusterHas(args, "cCDEn") && !hasLong(args, "--clear", "--read-clear", "--console-off", "--console-on", "--console-level");
+}
+function journalctlSafe(args) {
+  return !hasPrefix(args, "--rotate", "--vacuum", "--flush", "--sync", "--relinquish", "--smart-relinquish", "--setup-keys", "--update-catalog", "--cursor-file", "--verify");
+}
+function topSafe(args) {
+  return (clusterHas(args, "b") || hasLong(args, "--batch")) && (clusterHas(args, "n") || hasLong(args, "--iterations"));
+}
+var IP_OPTIONS = /^-(4|6|s|d|o|j|p|r|c|br|brief|json|pretty|stats|details|oneline|resolve|color)$/;
+var IP_OBJECTS = /* @__PURE__ */ new Set(["addr", "address", "a", "route", "r", "link", "l"]);
+function ipSafe(args) {
+  let i = 0;
+  while (i < args.length && args[i].startsWith("-")) {
+    if (!IP_OPTIONS.test(args[i])) return false;
+    i++;
+  }
+  if (i >= args.length) return false;
+  if (!IP_OBJECTS.has(args[i])) return false;
+  const sub = args[i + 1];
+  return sub === void 0 || ["show", "list", "ls", "sh"].includes(sub);
+}
+var HOSTNAME_FLAGS = /* @__PURE__ */ new Set(["-f", "-s", "-d", "-i", "-I", "-A", "-a", "-y", "-v", "--fqdn", "--short", "--domain", "--ip-address", "--all-ip-addresses", "--long", "--alias", "--all-fqdns", "--yp", "--nis"]);
+var hostnameSafe = (args) => args.every((arg) => HOSTNAME_FLAGS.has(arg));
+function dateSafe(args) {
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "-d" || arg === "-r" || arg === "--date" || arg === "--reference") {
+      i++;
+      continue;
+    }
+    if (arg.startsWith("--set") || clusterHas([arg], "s")) return false;
+    if (arg.startsWith("-")) continue;
+    if (!arg.startsWith("+")) return false;
+  }
+  return true;
+}
+function lessSafe(args) {
+  return !args.some((arg) => arg.startsWith("+")) && !clusterHas(args, "oOk") && !hasLong(args, "--log-file", "--LOG-FILE", "--lesskey-file", "--lesskey-src");
+}
+function curlSafe(args) {
+  const LONG_BLOCKED = ["--data", "--form", "--upload-file", "--output", "--remote-name", "--dump-header", "--cookie-jar", "--trace", "--stderr", "--libcurl", "--config", "--json", "--create-dirs", "--output-dir", "--remote-header-name"];
+  const method = (value) => value !== void 0 && /^(GET|HEAD)$/i.test(value);
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg.startsWith("--")) {
+      const name = arg.includes("=") ? arg.slice(0, arg.indexOf("=")) : arg;
+      if (name === "--request") {
+        if (!method(arg.includes("=") ? arg.slice(arg.indexOf("=") + 1) : args[++i])) return false;
+        continue;
+      }
+      if (LONG_BLOCKED.some((blocked) => name === blocked || name.startsWith(`${blocked}-`))) return false;
+      continue;
+    }
+    if (!isShortCluster(arg)) continue;
+    for (let c = 1; c < arg.length; c++) {
+      const flag = arg[c];
+      if ("dFToODcKJ".includes(flag)) return false;
+      if (flag === "X") {
+        if (!method(arg.slice(c + 1) || args[++i])) return false;
+        break;
+      }
+      if ("HuAebmwxrCEPtUQyYz".includes(flag)) {
+        if (c === arg.length - 1) i++;
+        break;
+      }
+    }
+  }
+  return true;
+}
+var GIT_READ = /* @__PURE__ */ new Set(["status", "log", "diff", "show", "rev-parse", "describe", "ls-files", "ls-remote", "blame", "grep", "cat-file", "shortlog", "whatchanged"]);
+var GIT_GLOBALS = { value: ["-C", "--git-dir", "--work-tree"], bool: ["--no-pager", "--no-optional-locks", "--literal-pathspecs", "--no-replace-objects", "-P"] };
+var GIT_LIST_FLAGS = {
+  branch: {
+    bool: ["-a", "--all", "-r", "--remotes", "-v", "-vv", "--verbose", "--list", "-l", "--show-current", "--no-color", "--color", "--column", "--no-column", "-i", "--ignore-case", "--no-abbrev"],
+    value: ["--merged", "--no-merged", "--contains", "--no-contains", "--points-at", "--sort", "--format"],
+    list: ["--list", "-l"]
+  },
+  tag: {
+    bool: ["-l", "--list", "--no-color", "--color", "--column", "--no-column", "-i", "--ignore-case"],
+    value: ["--merged", "--no-merged", "--contains", "--no-contains", "--points-at", "--sort", "--format"],
+    list: ["-l", "--list"]
+  }
+};
+function gitListSafe(kind, rest) {
+  const spec = GIT_LIST_FLAGS[kind];
+  let names = 0;
+  let listing = kind === "tag" ? rest.length === 0 : false;
+  for (let i = 0; i < rest.length; i++) {
+    const arg = rest[i];
+    const name = arg.startsWith("--") && arg.includes("=") ? arg.slice(0, arg.indexOf("=")) : arg;
+    if (spec.list.includes(name)) listing = true;
+    if (spec.value.includes(name)) {
+      if (name === arg) i++;
+      continue;
+    }
+    if (spec.bool.includes(name) || /^--(abbrev|color)=/.test(arg) || kind === "tag" && /^-n\d*$/.test(arg)) continue;
+    if (arg.startsWith("-")) return false;
+    names++;
+  }
+  return names === 0 || listing;
+}
+function gitSafe(args) {
+  const at = firstPositional(args, GIT_GLOBALS);
+  if (at < 0 || at >= args.length) return false;
+  const sub = args[at];
+  const rest = args.slice(at + 1);
+  if (hasLong(rest, "--output", "--ext-diff", "--open-files-in-pager") || rest.includes("-O") || rest.some((a) => /^-O./.test(a) && sub === "grep")) return false;
+  if (GIT_READ.has(sub)) return true;
+  switch (sub) {
+    case "branch":
+      return gitListSafe("branch", rest);
+    case "tag":
+      return gitListSafe("tag", rest);
+    case "remote": {
+      const [first, ...more] = rest;
+      if (first === void 0 || first === "-v" || first === "--verbose") return more.length === 0;
+      if (first === "show") return more.every((a) => a === "-n" || !a.startsWith("-"));
+      return first === "get-url" && more.every((a) => !a.startsWith("-") || a === "--all");
+    }
+    case "config": {
+      const reading = rest.some((a) => /^--(get|get-all|get-regexp|get-urlmatch|list)$/.test(a) || a === "-l");
+      const writing = rest.some((a) => /^--(add|unset|unset-all|replace-all|edit|rename-section|remove-section)$/.test(a) || a === "-e");
+      return reading && !writing;
+    }
+    case "stash":
+    case "worktree":
+      return rest[0] === "list";
+    case "reflog":
+      return !rest.some((a) => a === "expire" || a === "delete");
+    default:
+      return false;
+  }
+}
+var DOCKER_GLOBALS = { value: ["-H", "--host", "--context", "-c"], bool: ["--debug", "-D", "--tls"] };
+var COMPOSE_GLOBALS = {
+  value: ["-f", "--file", "-p", "--project-name", "--project-directory", "--profile", "--env-file", "--ansi", "--progress", "--parallel"],
+  bool: ["--compatibility", "--dry-run", "--verbose"]
+};
+var COMPOSE_READ = /* @__PURE__ */ new Set(["ps", "logs", "config", "images", "top", "version"]);
+var DOCKER_READ = /* @__PURE__ */ new Set(["ps", "logs", "inspect", "images", "version", "info", "top", "port", "diff", "history"]);
+function composeSafe(args) {
+  const at = firstPositional(args, COMPOSE_GLOBALS);
+  if (at < 0 || at >= args.length || !COMPOSE_READ.has(args[at])) return false;
+  const rest = args.slice(at + 1);
+  return args[at] !== "config" || !rest.includes("-o") && !hasLong(rest, "--output");
+}
+function dockerSafe(args) {
+  const at = firstPositional(args, DOCKER_GLOBALS);
+  if (at < 0 || at >= args.length) return false;
+  const sub = args[at];
+  const rest = args.slice(at + 1);
+  if (DOCKER_READ.has(sub)) return true;
+  switch (sub) {
+    case "stats":
+      return rest.some((a) => a === "--no-stream" || a === "--no-stream=true");
+    case "compose":
+      return composeSafe(rest);
+    case "network":
+    case "volume":
+      return ["ls", "list", "inspect"].includes(rest[0] ?? "");
+    case "container":
+      return ["ls", "list", "ps", "inspect", "logs"].includes(rest[0] ?? "");
+    default:
+      return false;
+  }
+}
+var KUBECTL_GLOBALS = { value: ["-n", "--namespace", "--context", "--kubeconfig", "--cluster", "-s", "--server"] };
+var KUBECTL_READ = /* @__PURE__ */ new Set(["get", "describe", "logs", "top", "version", "explain", "api-resources"]);
+function kubectlSafe(args) {
+  const at = firstPositional(args, KUBECTL_GLOBALS);
+  if (at < 0 || at >= args.length) return false;
+  const sub = args[at];
+  const rest = args.slice(at + 1);
+  if (KUBECTL_READ.has(sub)) return true;
+  if (sub === "config") return ["view", "get-contexts", "current-context"].includes(rest[0] ?? "");
+  if (sub === "auth") return rest[0] === "can-i";
+  return false;
+}
+var SYSTEMCTL_FLAGS = {
+  value: ["-n", "--lines", "-o", "--output", "-t", "--type", "--state", "-p", "--property"],
+  bool: ["--no-pager", "-l", "--full", "--user", "--system", "-a", "--all", "--failed", "--no-legend", "-q", "--quiet", "--value", "--plain", "--no-ask-password"],
+  shortBool: "laq"
+};
+var SYSTEMCTL_READ = /* @__PURE__ */ new Set(["status", "show", "list-units", "list-unit-files", "is-active", "is-enabled", "is-failed", "cat"]);
+function systemctlSafe(args) {
+  const at = firstPositional(args, SYSTEMCTL_FLAGS);
+  if (at < 0 || at >= args.length || !SYSTEMCTL_READ.has(args[at])) return false;
+  return firstPositional(args.slice(at + 1), SYSTEMCTL_FLAGS, true) >= 0;
+}
+function serviceSafe(args) {
+  return args.length === 2 && args[1] === "status" && !args[0].startsWith("-") || args.length === 1 && args[0] === "--status-all";
+}
+function packageManagerSafe(args) {
+  if (args.length === 1 && (args[0] === "--version" || args[0] === "-v" || args[0] === "-V")) return true;
+  const sub = args.find((a) => !a.startsWith("-"));
+  return sub !== void 0 && ["ls", "list", "view", "outdated", "why"].includes(sub);
+}
+function pipSafe(args) {
+  if (args.length === 1 && (args[0] === "--version" || args[0] === "-V")) return true;
+  const sub = args.find((a) => !a.startsWith("-"));
+  return sub !== void 0 && ["list", "show", "freeze"].includes(sub);
+}
+var versionOnly = (...flags) => (args) => args.length === 1 && flags.includes(args[0]);
+var CHECKED = {
+  less: lessSafe,
+  more: lessSafe,
+  rg: (a) => !hasPrefix(a, "--pre", "--hostname-bin"),
+  ag: (a) => !hasLong(a, "--pager"),
+  tree: (a) => !clusterHas(a, "o") && !hasLong(a, "--output"),
+  file: (a) => !clusterHas(a, "C") && !hasLong(a, "--compile"),
+  sort: sortSafe,
+  uniq: uniqSafe,
+  hostname: hostnameSafe,
+  date: dateSafe,
+  top: topSafe,
+  ss: ssSafe,
+  ip: ipSafe,
+  mount: (a) => a.length === 0,
+  journalctl: journalctlSafe,
+  dmesg: dmesgSafe,
+  awk: awkSafe,
+  sed: sedSafe,
+  find: findSafe,
+  yq: (a) => !clusterHas(a, "is") && !hasLong(a, "--inplace", "--split-exp"),
+  command: (a) => a[0] === "-v" || a[0] === "-V",
+  git: gitSafe,
+  docker: dockerSafe,
+  podman: dockerSafe,
+  "docker-compose": composeSafe,
+  kubectl: kubectlSafe,
+  systemctl: systemctlSafe,
+  service: serviceSafe,
+  npm: packageManagerSafe,
+  pnpm: packageManagerSafe,
+  yarn: packageManagerSafe,
+  pip: pipSafe,
+  pip3: pipSafe,
+  python: versionOnly("--version", "-V"),
+  python3: versionOnly("--version", "-V"),
+  node: versionOnly("--version", "-v", "-V"),
+  curl: curlSafe
+};
+
+// ssh-remote-core/dist/gitstatus.js
+init_shell();
+
+// ssh-remote-core/dist/copy.js
+var MAX_COPY_BYTES = 50 * 1024 * 1024;
+
+// plugin/src/state.ts
+import { mkdirSync as mkdirSync4, readdirSync as readdirSync2, readFileSync as readFileSync4, unlinkSync as unlinkSync2 } from "node:fs";
+import { tmpdir as tmpdir2 } from "node:os";
+import { join as join5 } from "node:path";
+var runtimeDir = () => join5(process.env.XDG_RUNTIME_DIR || tmpdir2(), `ssh-remote-claude-${process.getuid?.() ?? "user"}`);
+var sessionFile = (claudePid2) => join5(runtimeDir(), `${claudePid2}.json`);
+var hookFile = (claudePid2) => join5(runtimeDir(), `${claudePid2}.hook.json`);
+var alive = (pid) => {
+  if (typeof pid !== "number" || !Number.isInteger(pid) || pid <= 0) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code === "EPERM";
+  }
+};
+function readSessionState(claudePid2) {
+  try {
+    const state = JSON.parse(readFileSync4(sessionFile(claudePid2), "utf8"));
+    return alive(state.serverPid) ? state : void 0;
+  } catch {
+    return void 0;
+  }
+}
+function writeHookFile(file) {
+  mkdirSync4(runtimeDir(), { recursive: true, mode: 448 });
+  atomicWriteFileSync(hookFile(file.claudePid), JSON.stringify(file) + "\n", 384);
+}
+function pruneHookFiles(keepPid) {
+  try {
+    for (const name of readdirSync2(runtimeDir())) {
+      const pid = /^(\d+)\.hook\.json$/.exec(name)?.[1];
+      if (pid && Number(pid) !== keepPid && !alive(Number(pid))) {
+        try {
+          unlinkSync2(hookFile(Number(pid)));
+        } catch {
+        }
+      }
+    }
+  } catch {
+  }
+}
+
+// plugin/src/adapter.ts
+var SESSION_RULE = "ssh-remote plugin: for saved remote SSH projects use its tools (mcp__plugin_ssh-remote_ssh__*). If they are missing or keep failing, tell the user (in the terminal app, /mcp reconnects them); do not work around them with ssh or scp in Bash.";
+
+// plugin/src/cli.ts
+var USAGE = `Usage: ssh-remote [list]
+       ssh-remote add NAME SSH CWD [NOTE...]
+       ssh-remote edit NAME key=value...    (keys: ssh, cwd, note, guard, local, forwards; "key=" clears it)
+       ssh-remote remove NAME
+       ssh-remote memory NAME
+       ssh-remote login NAME                (log in to the project's host in this terminal; every session then shares the login)
+       ssh-remote logout [NAME]             (end the shared login of one project's host, or all shared logins)
+       ssh-remote status                    (this Claude Code session's projects)
+       ssh-remote statusline                (one line for Claude Code's statusLine command)
+       ssh-remote session-start             (used by the plugin's SessionStart hook)
+       ssh-remote help`;
+var claudePid = () => {
+  const pid = Number(process.env.CLAUDE_PID);
+  return Number.isInteger(pid) && pid > 0 ? pid : void 0;
+};
+var currentSession = (pid = claudePid()) => pid ? readSessionState(pid) : void 0;
+var resolveCliStateDir = (session) => usableDir(process.env.SSH_REMOTE_STATE_DIR) ?? (session?.stateDir || resolveStateDir());
 async function statusline() {
   try {
     await drainStdin(50);
@@ -7950,23 +8489,6 @@ async function statusline() {
   } catch {
   }
 }
-var readStdin = (ms) => new Promise((resolve) => {
-  if (process.stdin.isTTY) return resolve("");
-  let data = "";
-  const done = () => {
-    clearTimeout(timer);
-    process.stdin.destroy();
-    resolve(data);
-  };
-  const timer = setTimeout(done, ms);
-  process.stdin.setEncoding("utf8");
-  process.stdin.on("data", (chunk) => {
-    data += chunk;
-  });
-  process.stdin.on("end", done);
-  process.stdin.on("error", done);
-  process.stdin.resume();
-});
 var text = (value) => typeof value === "string" && value ? value : void 0;
 async function sessionStart() {
   try {
@@ -7988,57 +8510,14 @@ async function sessionStart() {
   }
   process.stdout.write(`${JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: SESSION_RULE } })}
 `);
+  return 0;
 }
-async function main(argv) {
-  const [command = "list", ...rest] = argv;
-  if (command === "help" || command === "--help" || command === "-h") {
-    console.log(USAGE);
-    return 0;
-  }
-  if (command === "statusline") {
-    await statusline();
-    return 0;
-  }
-  if (command === "session-start") {
-    await sessionStart();
-    return 0;
-  }
-  const session = currentSession();
-  const dir = resolveStateDir(session);
-  try {
-    switch (command) {
-      case "list":
-        console.log(list(session, dir));
-        return 0;
-      case "add":
-        console.log(await add(rest, dir));
-        return 0;
-      case "edit":
-        console.log(await edit(rest, dir, session));
-        return 0;
-      case "remove":
-        console.log(remove(rest, dir));
-        return 0;
-      case "memory":
-        console.log(memory(rest, dir));
-        return 0;
-      case "login":
-        console.log(await login(rest, dir));
-        return 0;
-      case "logout":
-        console.log(await logout(rest, dir));
-        return 0;
-      case "status":
-        console.log(status(session));
-        return 0;
-      default:
-        throw new UsageError(`Unknown command "${command}".
-${USAGE}`);
-    }
-  } catch (error) {
-    const failure = forCli(error);
-    console.error(`ssh-remote: ${failure.message}`);
-    return failure instanceof UsageError ? 2 : 1;
-  }
-}
-process.exitCode = await main(process.argv.slice(2));
+process.exitCode = await runCli(process.argv.slice(2), {
+  usage: USAGE,
+  hostName: "Claude Code",
+  connectHint: (name) => `ask Claude to connect it (remote connect ${name})`,
+  currentSession,
+  resolveStateDir: resolveCliStateDir,
+  statusline,
+  extraCommands: { "session-start": sessionStart }
+});

@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { usedProjects } from "../plugin/src/transcript.ts";
-import { alreadyConnectedLine, chdirLine, connectedLine, cwdOfLine, describeProject, reconnectedLine, savedAndConnectedLine } from "../plugin/src/text.ts";
+import { alreadyConnectedLine, chdirLine, connectedLine, cwdOfLine, describeProject, reconnectedLine, savedAndConnectedLine } from "ssh-remote-core/mcp/text";
 
 const SAVED = { prod: "ssh mock-prod", staging: "ssh -p 2222 me@staging.example", gone: undefined };
 const saved = (name) => SAVED[name];

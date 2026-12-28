@@ -1,4 +1,4 @@
-// The Claude Code session runtime used directly (plugin/src/session.ts) against the local mock sshds: the paths a
+// The Claude Code session runtime used directly (plugin/src/adapter.ts) against the local mock sshds: the paths a
 // socket test cannot reach, such as a dropped connection whose reconnect failed. Needs: node_modules/ssh-remote-core/harness/mock-env.sh up
 import test, { after } from "node:test";
 import { exitMasters, SSH_CONFIG } from "../node_modules/ssh-remote-core/harness/ssh-helpers.mjs";
@@ -27,8 +27,8 @@ if (up) {
   mkdirSync(state, { recursive: true });
   writeFileSync(join(state, "ssh-remote-config.json"), JSON.stringify({ version: 2, projects: { prod: { ssh: "ssh mock-prod", cwd: prodApp } } }));
   Object.assign(process.env, { HOME: join(MOCK, "home"), SSH_REMOTE_STATE_DIR: state, XDG_RUNTIME_DIR: join(root, "xdg"), CLAUDE_PROJECT_DIR: root, SSH_REMOTE_SSH_CONFIG: SSH_CONFIG, SSH_REMOTE_LOGIN_IDLE: "90s" });
-  const { createSession } = await import("../plugin/src/session.ts");
-  session = createSession({ elicit: async () => "accept" });
+  const { createClaudeSession } = await import("../plugin/src/adapter.ts");
+  session = createClaudeSession({ elicit: async () => "accept" });
   after(() => session.shutdown());
 }
 

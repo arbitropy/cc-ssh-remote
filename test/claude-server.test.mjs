@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { ElicitRequestSchema } from "@modelcontextprotocol/sdk/types.js";
-import { chdirLine, connectedLine, describeProject } from "../plugin/src/text.ts";
+import { chdirLine, connectedLine, describeProject } from "ssh-remote-core/mcp/text";
 import { exitMasters, KNOWN_HOSTS as MOCK_KNOWN_HOSTS, SSH_CONFIG } from "../node_modules/ssh-remote-core/harness/ssh-helpers.mjs";
 import { startPasswordSshd } from "../node_modules/ssh-remote-core/harness/password-sshd.mjs";
 

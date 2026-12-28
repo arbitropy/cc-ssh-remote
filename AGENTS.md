@@ -51,7 +51,7 @@ Allowed types include `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `build
 
 ## The shared core
 
-- `ssh-remote-core` provides the transport, catalog, guards, exec, search, copy, git status, memory and instructions. Change shared behavior there, not here, then bump the dependency tag in `package.json`, run `npm install` and `npm run build`, and commit the result with the bundle.
+- `ssh-remote-core` provides the transport, catalog, guards, exec, search, copy, git status, memory, instructions (`AGENTS.md`, `CLAUDE.md`, and `GEMINI.md`), session runtime, MCP server engine (`ssh-remote-core/mcp/*`), and CLI core (`ssh-remote-core/cli-core`). This plugin is a thin Claude Code adapter over it (`adapter.ts`, `server.ts`, `cli.ts`, `state.ts`, `transcript.ts`). Change shared behavior in `ssh-remote-core`, not here, then bump the dependency tag in `package.json`, run `npm install` and `npm run build`, and commit the result with the bundle.
 - `"ssh-remote-core": "file:../ssh-remote-core"` is for local development only; a release depends on a git tag, for example `github:arbitropy/ssh-remote-core#v0.1.0`.
 - Tests use the core's harness from `node_modules/ssh-remote-core/harness/` (`mock-env.sh up` before `npm test`; run everything under `env -u CLAUDE_PID`).
 

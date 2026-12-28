@@ -3,9 +3,10 @@
  * (Paseo, `claude --resume`, /mcp reconnect) uses this to reconnect them. Pure: no file access here.
  */
 
-import { cwdOfLine, reconnectedPrefix } from "./text.ts";
+import { cwdOfLine, reconnectedPrefix } from "ssh-remote-core/mcp/text";
+import type { UsedProject } from "ssh-remote-core/session";
 
-export interface UsedProject { cwd?: string }
+export type { UsedProject };
 
 const TOOL_NAME = /^mcp__.*ssh__(remote|bash|read|edit|write|grep|glob)$/;
 const PROJECT_TOOLS = new Set(["bash", "read", "edit", "write", "grep", "glob"]);

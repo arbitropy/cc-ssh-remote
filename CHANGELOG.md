@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Ver
 
 ## [Unreleased]
 
+### Changed
+
+- Migrated the plugin to a thin Claude Code adapter over `ssh-remote-core`'s shared session runtime, MCP server engine, and CLI core.
+- Remote instruction discovery now uses the shared rule loading `AGENTS.override.md`/`AGENTS.md`/`AGENTS.MD`, `CLAUDE.md`/`CLAUDE.MD`, and `GEMINI.md`/`GEMINI.MD` per directory.
+
 ## [0.2.0] - Unreleased
 
 ### Added

@@ -4692,7 +4692,7 @@ var require_core = __commonJS({
       errorsText(errors = this.errors, { separator = ", ", dataVar = "data" } = {}) {
         if (!errors || errors.length === 0)
           return "No errors";
-        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text2, msg) => text2 + separator + msg);
+        return errors.map((e) => `${dataVar}${e.instancePath} ${e.message}`).reduce((text3, msg) => text3 + separator + msg);
       }
       $dataMetaSchema(metaSchema, keywordsJsonPointers) {
         const rules = this.RULES.all;
@@ -13444,9 +13444,9 @@ var require_SFTP = __commonJS({
   }
 });
 
-// plugin/src/server.ts
-import { chmodSync as chmodSync2, existsSync as existsSync4, mkdirSync as mkdirSync6, readFileSync as readFileSync7 } from "node:fs";
-import { basename as basename2, dirname as dirname2, isAbsolute as isAbsolute3, join as join9 } from "node:path";
+// ssh-remote-core/dist/mcp/server.js
+import { chmodSync as chmodSync2, existsSync as existsSync4, mkdirSync as mkdirSync5, readFileSync as readFileSync5 } from "node:fs";
+import { isAbsolute as isAbsolute3, join as join9 } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 
 // node_modules/zod/v4/core/util.js
@@ -23233,9 +23233,6 @@ var StdioServerTransport = class {
   }
 };
 
-// ssh-remote-core/dist/catalog.js
-import { copyFileSync, existsSync as existsSync2, readFileSync as readFileSync2 } from "node:fs";
-
 // ssh-remote-core/dist/atomic-write.js
 import { mkdirSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
@@ -23254,6 +23251,9 @@ function atomicWriteFileSync(file, content, mode = 384) {
     throw error2;
   }
 }
+
+// ssh-remote-core/dist/catalog.js
+import { copyFileSync, existsSync as existsSync2, readFileSync as readFileSync2 } from "node:fs";
 
 // ssh-remote-core/dist/shell.js
 function shellWords(input) {
@@ -23311,14 +23311,14 @@ function checkOpenSsh() {
   if (checkedVersion) return checkedVersion;
   const result = spawnSync("ssh", ["-V"], { encoding: "utf8", timeout: 1e4, stdio: ["ignore", "pipe", "pipe"] });
   if (result.error) throw new Error(`ssh-remote needs the OpenSSH client (ssh) on PATH: ${result.error.message}`);
-  const text2 = `${result.stderr}${result.stdout}`.trim().split("\n")[0] ?? "";
-  const match = /OpenSSH_(\d+)\.(\d+)/.exec(text2);
-  if (!match) throw new Error(`ssh-remote needs OpenSSH ${MIN_OPENSSH.major}.${MIN_OPENSSH.minor} or newer (found ${text2 || "unknown ssh"})`);
+  const text3 = `${result.stderr}${result.stdout}`.trim().split("\n")[0] ?? "";
+  const match = /OpenSSH_(\d+)\.(\d+)/.exec(text3);
+  if (!match) throw new Error(`ssh-remote needs OpenSSH ${MIN_OPENSSH.major}.${MIN_OPENSSH.minor} or newer (found ${text3 || "unknown ssh"})`);
   const [major, minor] = [Number(match[1]), Number(match[2])];
   if (major < MIN_OPENSSH.major || major === MIN_OPENSSH.major && minor < MIN_OPENSSH.minor) {
-    throw new Error(`ssh-remote needs OpenSSH ${MIN_OPENSSH.major}.${MIN_OPENSSH.minor} or newer (found ${text2})`);
+    throw new Error(`ssh-remote needs OpenSSH ${MIN_OPENSSH.major}.${MIN_OPENSSH.minor} or newer (found ${text3})`);
   }
-  return checkedVersion = text2;
+  return checkedVersion = text3;
 }
 function defaultControlDir() {
   const runtime = process.env.XDG_RUNTIME_DIR?.trim();
@@ -23499,7 +23499,7 @@ function parseEntries(value) {
     return { id, content: entry.content.trim() };
   });
 }
-var legacyEntries = (text2) => text2.trim().split(/\n\s*\n/).map((content) => content.trim()).filter(Boolean).map((content, index) => ({ id: `legacy-${String(index + 1).padStart(3, "0")}`, content }));
+var legacyEntries = (text3) => text3.trim().split(/\n\s*\n/).map((content) => content.trim()).filter(Boolean).map((content, index) => ({ id: `legacy-${String(index + 1).padStart(3, "0")}`, content }));
 function migrateMemories(memoryDir2, sources) {
   const warnings = [];
   for (const source of sources) {
@@ -23748,14 +23748,14 @@ function migrateV1(raw) {
 }
 var emptyCatalog = () => ({ projects: {} });
 function readRaw(file) {
-  let text2;
+  let text3;
   try {
-    text2 = readFileSync2(file, "utf8");
+    text3 = readFileSync2(file, "utf8");
   } catch (error2) {
     return error2.code === "ENOENT" ? {} : { error: error2.message };
   }
   try {
-    const raw = JSON.parse(text2);
+    const raw = JSON.parse(text3);
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { error: "expected a JSON object" };
     return { raw };
   } catch (error2) {
@@ -23773,12 +23773,12 @@ function loadCatalog(file) {
   if (raw.version === void 0) return migrateV1(raw).catalog;
   return emptyCatalog();
 }
-function saveCatalog(file, catalog2) {
+function saveCatalog(file, catalog) {
   const { raw, error: error2 } = readRaw(file);
   if (error2) throw new Error(`${file} is not valid JSON (${error2}); fix or remove it before saving`);
   if (raw && raw.version !== void 0 && raw.version !== CATALOG_VERSION) throw new Error(`${file} was written by a newer version (version ${String(raw.version)})`);
   if (raw && isV1Shape(raw) && !existsSync2(backupPath(file))) copyFileSync(file, backupPath(file));
-  const normalized = normalizeCatalog(catalog2);
+  const normalized = normalizeCatalog(catalog);
   const out = { version: CATALOG_VERSION, projects: normalized.projects };
   for (const key of SETTING_KEYS) if (normalized[key] !== void 0) out[key] = normalized[key];
   atomicWriteFileSync(file, JSON.stringify(out, null, 2) + "\n");
@@ -23789,10 +23789,10 @@ function migrateCatalogFile(file, memoryDir2) {
     const { raw, error: error2 } = readRaw(file);
     if (error2) return [`SSH remote configuration ${file} is not valid JSON (${error2}); it was left untouched and no projects are loaded`];
     if (!raw || !isV1Shape(raw)) return [];
-    const { catalog: catalog2, memories } = migrateV1(raw);
+    const { catalog, memories } = migrateV1(raw);
     warnings.push(...migrateMemories(memoryDir2, memories));
-    saveCatalog(file, catalog2);
-    warnings.push(`SSH remote configuration migrated to projects (${Object.keys(catalog2.projects).length}); the original is saved as ${backupPath(file)}`);
+    saveCatalog(file, catalog);
+    warnings.push(`SSH remote configuration migrated to projects (${Object.keys(catalog.projects).length}); the original is saved as ${backupPath(file)}`);
   } catch (error2) {
     warnings.push(`SSH remote configuration migration failed: ${error2.message}`);
   }
@@ -23816,8 +23816,8 @@ function applyProjectFields(base, fields) {
   }
   const optional2 = (key, value) => {
     if (value === void 0) return;
-    const text2 = key === "note" ? oneLine(value) : value.trim();
-    if (text2) next[key] = text2;
+    const text3 = key === "note" ? oneLine(value) : value.trim();
+    if (text3) next[key] = text3;
     else delete next[key];
   };
   optional2("note", fields.note);
@@ -23838,9 +23838,9 @@ function applyProjectFields(base, fields) {
   if (!next.cwd) throw new Error("cwd is required (use ~ for the remote home directory)");
   return next;
 }
-function unknownProjectMessage(catalog2, query) {
+function unknownProjectMessage(catalog, query) {
   const needle = query.trim().toLowerCase();
-  const candidates = needle ? Object.entries(catalog2.projects).filter(([name, p]) => [name, p.ssh, p.note ?? ""].some((text2) => text2.toLowerCase().includes(needle))).slice(0, 5) : [];
+  const candidates = needle ? Object.entries(catalog.projects).filter(([name, p]) => [name, p.ssh, p.note ?? ""].some((text3) => text3.toLowerCase().includes(needle))).slice(0, 5) : [];
   if (!candidates.length) return `No remote project named "${query}". Use remote(action="list") to see saved projects.`;
   const list = candidates.map(([name, p]) => `${name} (${p.ssh}, ${p.cwd})`).join("; ");
   return `No remote project named "${query}". Did you mean: ${list}? Use the exact name.`;
@@ -24021,9 +24021,9 @@ function truncateLine(line, maxChars = GREP_MAX_LINE_LENGTH) {
   }
   return { text: `${sliceHead(line, maxChars)}... [truncated]`, wasTruncated: true };
 }
-function sliceHead(text2, maxUnits) {
+function sliceHead(text3, maxUnits) {
   const end = Math.max(0, maxUnits);
-  return isHighSurrogate(text2.charCodeAt(end - 1)) && isLowSurrogate(text2.charCodeAt(end)) ? text2.slice(0, end - 1) : text2.slice(0, end);
+  return isHighSurrogate(text3.charCodeAt(end - 1)) && isLowSurrogate(text3.charCodeAt(end)) ? text3.slice(0, end - 1) : text3.slice(0, end);
 }
 function isHighSurrogate(code) {
   return code >= 55296 && code <= 56319;
@@ -24122,16 +24122,16 @@ var RemoteExecAccumulator = class {
     };
     const content = base.content || "Remote command completed.";
     let fullOutputPath;
-    let text2 = content;
+    let text3 = content;
     if (truncated) {
       fullOutputPath = this.ensureOutputFile();
       const startLine = Math.max(1, totalLines - base.outputLines + 1);
-      text2 += `
+      text3 += `
 
 [Showing lines ${startLine}-${totalLines} of ${totalLines} (${formatSize(this.maxBytes)} model-output limit). Full output: ${fullOutputPath}]`;
     }
     this.close();
-    return { text: text2, content, truncation, fullOutputPath };
+    return { text: text3, content, truncation, fullOutputPath };
   }
   errorMessage() {
     return this.stderrTail.toString("utf8").trim();
@@ -24315,29 +24315,29 @@ function limitRemoteToolResult(result, kind, limits, budget, startLine = 1, requ
   const reserveBytes = result.details?.modelLimited ? 0 : OUTPUT_FOOTER_RESERVE_BYTES;
   const contentBudget = Math.max(1, maxBytes - reserveBytes);
   const truncation = kind === "exec" ? truncateTail(original, { maxLines, maxBytes: contentBudget }) : truncateHead(original, { maxLines, maxBytes: contentBudget });
-  let text2 = truncation.content;
+  let text3 = truncation.content;
   let fullOutputPath = result.details?.fullOutputPath;
   if (truncation.firstLineExceedsLimit) {
-    text2 = `[Line ${startLine} exceeds the ${formatSize(maxBytes)} remote read limit. Use bash with sed/head -c to inspect a bounded fragment.]`;
+    text3 = `[Line ${startLine} exceeds the ${formatSize(maxBytes)} remote read limit. Use bash with sed/head -c to inspect a bounded fragment.]`;
   } else if (truncation.truncated) {
     if (kind === "search") {
-      text2 += `
+      text3 += `
 
 [Showing first ${truncation.outputLines} lines (${formatSize(maxBytes)} remote output limit). Narrow the pattern or path.]`;
     } else if (kind === "read") {
       const nextOffset = startLine + truncation.outputLines;
-      text2 += `
+      text3 += `
 
 [Showing ${truncation.outputLines} lines (${formatSize(maxBytes)} remote read limit). Use offset=${nextOffset} to continue.]`;
     } else {
       fullOutputPath ??= saveOutput(original);
-      text2 += `
+      text3 += `
 
 [Showing the last ${truncation.outputLines} lines (${formatSize(maxBytes)} remote exec limit). Full output: ${fullOutputPath}]`;
     }
   }
   const content = [...result.content];
-  content[textIndex] = { ...content[textIndex], text: text2 || (kind === "exec" ? "Remote command completed." : "") };
+  content[textIndex] = { ...content[textIndex], text: text3 || (kind === "exec" ? "Remote command completed." : "") };
   if (budget) budget.used += Buffer.byteLength(content[textIndex].text, "utf8");
   return {
     ...result,
@@ -24350,30 +24350,23 @@ function limitRemoteToolResult(result, kind, limits, budget, startLine = 1, requ
   };
 }
 
-// package.json
-var package_default = { version: "0.2.0" };
-
-// plugin/src/paths.ts
-import { tmpdir as tmpdir2, homedir } from "node:os";
+// ssh-remote-core/dist/paths.js
+import { homedir } from "node:os";
 import { join as join4 } from "node:path";
 function usableDir(value) {
-  const text2 = value?.trim();
-  if (!text2 || text2.includes("${")) return void 0;
-  return text2 === "~" ? homedir() : text2.startsWith("~/") ? join4(homedir(), text2.slice(2)) : text2;
+  const text3 = value?.trim();
+  if (!text3 || text3.includes("${")) return void 0;
+  return text3 === "~" ? homedir() : text3.startsWith("~/") ? join4(homedir(), text3.slice(2)) : text3;
 }
-var stateDir = () => usableDir(process.env.SSH_REMOTE_STATE_DIR) ?? (process.env.PI_CODING_AGENT_DIR?.trim() || join4(homedir(), ".pi", "agent"));
+function resolveStateDir(override) {
+  return usableDir(override) ?? usableDir(process.env.SSH_REMOTE_STATE_DIR) ?? (process.env.PI_CODING_AGENT_DIR?.trim() || join4(homedir(), ".pi", "agent"));
+}
 var configFile = (dir) => join4(dir, "ssh-remote-config.json");
 var memoryDir = (dir) => join4(dir, "ssh-remote-memories");
-var CONFIG_FILE = configFile(stateDir());
-var MEMORY_DIR = memoryDir(stateDir());
-var KNOWN_HOSTS_FILE = join4(stateDir(), "ssh-remote-known-hosts.json");
-var runtimeDir = () => join4(process.env.XDG_RUNTIME_DIR || tmpdir2(), `ssh-remote-claude-${process.getuid?.() ?? "user"}`);
-var sessionFile = (claudePid) => join4(runtimeDir(), `${claudePid}.json`);
-var hookFile = (claudePid) => join4(runtimeDir(), `${claudePid}.hook.json`);
+var knownHostsFile = (dir) => join4(dir, "ssh-remote-known-hosts.json");
 
-// plugin/src/session.ts
+// ssh-remote-core/dist/session.js
 import { createHash } from "node:crypto";
-import { readFileSync as readFileSync5, statSync as statSync2 } from "node:fs";
 import { homedir as homedir3 } from "node:os";
 import { join as join6, posix as posix5, resolve } from "node:path";
 import { createServer as createServer2 } from "node:net";
@@ -24383,7 +24376,7 @@ var import_SFTP = __toESM(require_SFTP(), 1);
 import { spawn } from "node:child_process";
 import { existsSync as existsSync3, mkdirSync as mkdirSync3, mkdtempSync as mkdtempSync2, readFileSync as readFileSync3, readdirSync, rmSync, statSync, writeFileSync as writeFileSync2 } from "node:fs";
 import { createServer } from "node:net";
-import { tmpdir as tmpdir3 } from "node:os";
+import { tmpdir as tmpdir2 } from "node:os";
 import { basename, join as join5 } from "node:path";
 import { Duplex, PassThrough } from "node:stream";
 import { fileURLToPath } from "node:url";
@@ -24463,32 +24456,32 @@ function describeLoginError(error2, options) {
   const run = (what) => loginCommand ? `Run \`${loginCommand}\` in a terminal${what}, then try again.` : `Connect ${project} again from pi and answer the prompt${what}.`;
   const dest = error2.knownHostsName ?? project;
   const destination = error2.command?.replace(/^\s*ssh\s+/, "").trim() || dest;
-  let text2;
+  let text3;
   switch (error2.reason) {
     case "unknown-host":
-      text2 = error2.promptOutcome === "declined" || error2.promptOutcome === "timeout" ? `The host key for ${project} was not accepted (the dialog was declined, closed or timed out).` : error2.promptOutcome === "no-dialog-program" ? `${project}'s host key is not in your known_hosts and no dialog program (kdialog, zenity or ssh-askpass) is installed to ask you. ${run(" (it shows the key to accept)")}` : `${project}'s host key is not in your known_hosts and there is no desktop here to ask you. ${run(" (it shows the key to accept)")}`;
+      text3 = error2.promptOutcome === "declined" || error2.promptOutcome === "timeout" ? `The host key for ${project} was not accepted (the dialog was declined, closed or timed out).` : error2.promptOutcome === "no-dialog-program" ? `${project}'s host key is not in your known_hosts and no dialog program (kdialog, zenity or ssh-askpass) is installed to ask you. ${run(" (it shows the key to accept)")}` : `${project}'s host key is not in your known_hosts and there is no desktop here to ask you. ${run(" (it shows the key to accept)")}`;
       break;
     case "host-key-changed":
-      text2 = `The host key of ${project} has CHANGED from the one in known_hosts: possibly a reinstalled server or an impersonation. Nothing was sent. Check it and fix known_hosts yourself (ssh-keygen -R ${dest}).`;
+      text3 = `The host key of ${project} has CHANGED from the one in known_hosts: possibly a reinstalled server or an impersonation. Nothing was sent. Check it and fix known_hosts yourself (ssh-keygen -R ${dest}).`;
       break;
     case "passphrase": {
       const key = error2.keyPath ?? "the key";
-      text2 = error2.promptOutcome === "answered" ? `The passphrase for ${key} was not accepted.` : `ssh needs the passphrase for ${key} and ${why(error2.promptOutcome)}. Run \`ssh-add ${key}\`${loginCommand ? ` (or \`${loginCommand}\`)` : " (or connect again from pi and answer the prompt)"} in a terminal, then try again.`;
+      text3 = error2.promptOutcome === "answered" ? `The passphrase for ${key} was not accepted.` : `ssh needs the passphrase for ${key} and ${why(error2.promptOutcome)}. Run \`ssh-add ${key}\`${loginCommand ? ` (or \`${loginCommand}\`)` : " (or connect again from pi and answer the prompt)"} in a terminal, then try again.`;
       break;
     }
     case "password":
-      text2 = error2.promptOutcome === "answered" ? `${project} did not accept the password. Installing a key (ssh-copy-id) avoids passwords.` : `${project} needs a password and ${why(error2.promptOutcome)}. ${loginCommand ? `Run \`${loginCommand}\` in a terminal; the login is then shared by all sessions until it has been idle for ${idleText(options.idle)}.` : `Connect ${project} again from pi and answer the prompt.`} Installing a key (ssh-copy-id) avoids this.`;
+      text3 = error2.promptOutcome === "answered" ? `${project} did not accept the password. Installing a key (ssh-copy-id) avoids passwords.` : `${project} needs a password and ${why(error2.promptOutcome)}. ${loginCommand ? `Run \`${loginCommand}\` in a terminal; the login is then shared by all sessions until it has been idle for ${idleText(options.idle)}.` : `Connect ${project} again from pi and answer the prompt.`} Installing a key (ssh-copy-id) avoids this.`;
       break;
     case "keys-rejected":
-      text2 = `${project} rejected every key ssh offered. Install a key on the server (ssh-copy-id ${destination}) or set the right IdentityFile in ~/.ssh/config.`;
+      text3 = `${project} rejected every key ssh offered. Install a key on the server (ssh-copy-id ${destination}) or set the right IdentityFile in ~/.ssh/config.`;
       break;
     case "network":
       return `Could not reach ${project}: ${error2.detail.split("\n")[0]}. Check that the host is on and reachable.${error2.command ? `
 SSH command: ${error2.command}` : ""}`;
     default:
-      text2 = `SSH login to ${project} failed: ${error2.detail.split("\n").slice(0, 3).join("; ")}`;
+      text3 = `SSH login to ${project} failed: ${error2.detail.split("\n").slice(0, 3).join("; ")}`;
   }
-  return `${text2} ${TELL_USER}${error2.command ? `
+  return `${text3} ${TELL_USER}${error2.command ? `
 SSH command: ${error2.command}` : ""}`;
 }
 
@@ -24499,7 +24492,7 @@ var LOGIN_CHECK_TIMEOUT_MS = 8e3;
 var CONNECTION_LOST = /Control socket|mux_client|mux_master|Connection to .* closed|Broken pipe|Connection reset|kex_exchange|client_loop|packet_write|Timeout, server/i;
 var PID_MARKER = "ssh-remote-pid ";
 var aborted2 = () => new Error("aborted");
-var firstLine = (text2) => text2.split("\n").map((line) => line.trim()).find(Boolean) ?? text2;
+var firstLine = (text3) => text3.split("\n").map((line) => line.trim()).find(Boolean) ?? text3;
 var fingerprintFromHex = (hex) => `SHA256:${Buffer.from(hex, "hex").toString("base64").replace(/=+$/, "")}`;
 var defaultHelper = () => fileURLToPath(new URL("./askpass-helper.mjs", import.meta.url));
 function createOpenSsh(options = {}) {
@@ -24531,7 +24524,7 @@ function createOpenSsh(options = {}) {
   };
   function privateRoot() {
     if (privateDir) return privateDir;
-    const dir = mkdtempSync2(join5(tmpdir3(), "ssh-remote-"));
+    const dir = mkdtempSync2(join5(tmpdir2(), "ssh-remote-"));
     privateDir = dir;
     const helper = options.askpassHelper ?? defaultHelper();
     wrapper = join5(dir, "ssh-remote-askpass");
@@ -24575,11 +24568,11 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
       });
     });
   }
-  const control = (parsed, op) => run([...cfg, "-O", op, "-o", `ControlPath=${socketOf(parsed)}`, ...parsed.args], { timeoutMs: LOGIN_CHECK_TIMEOUT_MS });
+  const control2 = (parsed, op) => run([...cfg, "-O", op, "-o", `ControlPath=${socketOf(parsed)}`, ...parsed.args], { timeoutMs: LOGIN_CHECK_TIMEOUT_MS });
   async function loggedIn(parsed) {
     if (!hasSocket(socketOf(parsed))) return false;
     try {
-      return (await control(parsed, "check")).code === 0;
+      return (await control2(parsed, "check")).code === 0;
     } catch {
       return false;
     }
@@ -24594,7 +24587,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
     }
   }
   function serveUi(ui, path) {
-    const server2 = createServer((socket) => {
+    const server = createServer((socket) => {
       let buffer = "";
       socket.setEncoding("utf8");
       socket.on("error", () => {
@@ -24625,8 +24618,8 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
 `));
       });
     });
-    server2.listen(path);
-    return server2;
+    server.listen(path);
+    return server;
   }
   function readPromptLog(file) {
     try {
@@ -24710,12 +24703,12 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
       });
       if (signal?.aborted) throw aborted2();
       if (code === 0 && hasSocket(socket)) return;
-      let text2 = "";
+      let text3 = "";
       try {
-        text2 = readFileSync3(log, "utf8");
+        text3 = readFileSync3(log, "utf8");
       } catch {
       }
-      throw classifyLogin(text2, readPromptLog(promptLog), where);
+      throw classifyLogin(text3, readPromptLog(promptLog), where);
     } finally {
       ipc?.close();
       rmSync(dir, { recursive: true, force: true });
@@ -24853,16 +24846,16 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
       this.owner.untrack(this);
       this.push(null);
       void (async () => {
-        const text2 = this.errText.trim();
+        const text3 = this.errText.trim();
         let exit = code;
         let failure2 = spawnError;
         if (!failure2 && code === 255 && !this.closing) {
           const lost = (detail) => new Error(`SSH connection lost: ${detail}`);
           if (!await this.owner.alive()) failure2 = lost(`the shared login for ${this.owner.label} ended${this.markerSeen ? " while the command was running" : ""}`);
-          else if (!this.markerSeen && CONNECTION_LOST.test(text2)) failure2 = lost(firstLine(text2.split("\n").filter((l) => CONNECTION_LOST.test(l)).join("\n") || text2));
-          else if (!this.markerSeen && this.mode === "forward") failure2 = new Error(`SSH port forward failed: ${firstLine(text2) || "ssh exited with code 255"}`);
+          else if (!this.markerSeen && CONNECTION_LOST.test(text3)) failure2 = lost(firstLine(text3.split("\n").filter((l) => CONNECTION_LOST.test(l)).join("\n") || text3));
+          else if (!this.markerSeen && this.mode === "forward") failure2 = new Error(`SSH port forward failed: ${firstLine(text3) || "ssh exited with code 255"}`);
         }
-        if (failure2 || /Control socket connect\(/.test(text2)) this.owner.noteLost(!await this.owner.alive() || /Control socket connect\(/.test(text2));
+        if (failure2 || /Control socket connect\(/.test(text3)) this.owner.noteLost(!await this.owner.alive() || /Control socket connect\(/.test(text3));
         this.stderr.end();
         if (failure2 && this.listenerCount("error")) this.emit("error", failure2);
         this.emit("close", exit ?? (sig ? null : code));
@@ -25004,10 +24997,10 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
         this.others.delete(child);
         info.outgoing.state = "closed";
         void (async () => {
-          const text2 = stderr.trim();
+          const text3 = stderr.trim();
           if (!ready) {
-            const lost = code === 255 && (CONNECTION_LOST.test(text2) || !await loggedIn(this.parsed));
-            settle2(new Error(lost ? `SSH connection lost: ${firstLine(text2) || `the shared login for ${this.parsed.label} ended`}` : `SFTP could not start${text2 ? `: ${firstLine(text2)}` : ` (ssh exited with code ${code})`}`));
+            const lost = code === 255 && (CONNECTION_LOST.test(text3) || !await loggedIn(this.parsed));
+            settle2(new Error(lost ? `SSH connection lost: ${firstLine(text3) || `the shared login for ${this.parsed.label} ended`}` : `SFTP could not start${text3 ? `: ${firstLine(text3)}` : ` (ssh exited with code ${code})`}`));
             if (lost) this.noteLost(true);
           }
           sftp.push(null);
@@ -25074,7 +25067,7 @@ exec ${quote(process.execPath)} ${quote(helper)} "$@"
     async logout(parsed) {
       checkOpenSsh();
       if (!hasSocket(socketOf(parsed))) return false;
-      return (await control(parsed, "exit").catch(() => ({ code: 1 }))).code === 0;
+      return (await control2(parsed, "exit").catch(() => ({ code: 1 }))).code === 0;
     },
     /** Ends every shared login in the control directory. */
     async logoutAll() {
@@ -25137,17 +25130,19 @@ function probeMessage(verb, name, probe, summary) {
 // ssh-remote-core/dist/context.js
 import { randomBytes as randomBytes3 } from "node:crypto";
 import { posix as posix3 } from "node:path";
-var CONTEXT_FILE_NAMES = ["AGENTS.override.md", "AGENTS.md", "AGENTS.MD", "CLAUDE.md", "CLAUDE.MD"];
-var CLAUDE_CODE_CONTEXT_GROUPS = [
+var SHARED_CONTEXT_GROUPS = [
   ["AGENTS.override.md", "AGENTS.md", "AGENTS.MD"],
-  ["CLAUDE.md", "CLAUDE.MD"]
+  ["CLAUDE.md", "CLAUDE.MD"],
+  ["GEMINI.md", "GEMINI.MD"]
 ];
 var MAX_INSTRUCTION_FILE_BYTES = 32 * 1024;
 var MAX_INSTRUCTION_TOTAL_BYTES = 64 * 1024;
 var CONTEXT_FETCH_TIMEOUT_SECONDS = 10;
+var CONTEXT_PROMPT_TIMEOUT_MS = 5e3;
 var CONTEXT_MAX_AGE_MS = 5 * 6e4;
+var CONTEXT_RETRY_BACKOFF_MS = 3e4;
 var newDelimiter = () => `__PI_SSH_CTX_${randomBytes3(12).toString("hex")}__`;
-function buildContextScript(cwd, delimiter = newDelimiter(), limits = { file: MAX_INSTRUCTION_FILE_BYTES, total: MAX_INSTRUCTION_TOTAL_BYTES }, groups = [CONTEXT_FILE_NAMES]) {
+function buildContextScript(cwd, delimiter = newDelimiter(), limits = { file: MAX_INSTRUCTION_FILE_BYTES, total: MAX_INSTRUCTION_TOTAL_BYTES }, groups = SHARED_CONTEXT_GROUPS) {
   if (!cwd.startsWith("/")) throw new Error(`Instruction discovery needs an absolute directory: ${cwd}`);
   if (!/^[A-Za-z0-9_]+$/.test(delimiter)) throw new Error("Invalid delimiter");
   for (const name of groups.flat()) if (!/^[A-Za-z0-9._-]+$/.test(name)) throw new Error(`Invalid instruction file name: ${name}`);
@@ -25177,7 +25172,7 @@ function buildContextScript(cwd, delimiter = newDelimiter(), limits = { file: MA
     'echo "$D END"'
   ].join("\n");
 }
-var isHex = (text2) => text2.length % 2 === 0 && /^[0-9a-f]*$/.test(text2);
+var isHex = (text3) => text3.length % 2 === 0 && /^[0-9a-f]*$/.test(text3);
 function cutUtf8(bytes, limit, total) {
   let end = Math.min(bytes.length, limit);
   if (end < bytes.length) while (end > 0 && (bytes[end] & 192) === 128) end--;
@@ -25191,11 +25186,11 @@ function cutUtf8(bytes, limit, total) {
   return bytes.subarray(0, end);
 }
 function parseContextOutput(stdout, delimiter, limits = { file: MAX_INSTRUCTION_FILE_BYTES, total: MAX_INSTRUCTION_TOTAL_BYTES }) {
-  const text2 = typeof stdout === "string" ? stdout : stdout.toString("latin1");
+  const text3 = typeof stdout === "string" ? stdout : stdout.toString("latin1");
   const files = [];
   let finished = false;
   let total = 0;
-  for (const line of text2.split("\n")) {
+  for (const line of text3.split("\n")) {
     if (!line.startsWith(`${delimiter} `)) continue;
     const parts = line.trimEnd().split(" ");
     if (parts[1] === "END") {
@@ -25315,8 +25310,8 @@ SSH command: ${parsed.command}`);
 
 // ssh-remote-core/dist/guard.js
 var MAX_PART = 120;
-var clip = (text2) => {
-  const flat = text2.trim().replace(/\s+/g, " ");
+var clip = (text3) => {
+  const flat = text3.trim().replace(/\s+/g, " ");
   return flat.length > MAX_PART ? `${flat.slice(0, MAX_PART - 1)}\u2026` : flat;
 };
 function snippet(input, from, at) {
@@ -25333,7 +25328,7 @@ function splitCommands(input) {
   let segStart = 0;
   let dropNext = false;
   const heredocs = [];
-  const fail2 = (at) => ({ unsafe: snippet(input, segStart, at) });
+  const fail3 = (at) => ({ unsafe: snippet(input, segStart, at) });
   const endWord = () => {
     if (cur === null) return;
     if (dropNext) dropNext = false;
@@ -25349,64 +25344,64 @@ function splitCommands(input) {
     segStart = at + 1;
     return true;
   };
-  const append = (text2) => {
-    cur = (cur ?? "") + text2;
+  const append = (text3) => {
+    cur = (cur ?? "") + text3;
   };
   let i = 0;
   while (i < input.length) {
     const ch = input[i];
     if (ch === "\\") {
       const next = input[i + 1];
-      if (next === void 0) return fail2(i);
+      if (next === void 0) return fail3(i);
       if (next !== "\n") append(next);
       i += 2;
       continue;
     }
     if (ch === "'") {
       const close = input.indexOf("'", i + 1);
-      if (close < 0) return fail2(i);
+      if (close < 0) return fail3(i);
       append(input.slice(i + 1, close));
       i = close + 1;
       continue;
     }
     if (ch === '"') {
       let j = i + 1;
-      let text2 = "";
+      let text3 = "";
       for (; ; ) {
         const c = input[j];
-        if (c === void 0) return fail2(i);
+        if (c === void 0) return fail3(i);
         if (c === '"') break;
-        if (c === "`") return fail2(j);
+        if (c === "`") return fail3(j);
         if (c === "$") {
-          if (input[j + 1] === "(") return fail2(j);
+          if (input[j + 1] === "(") return fail3(j);
           expands = true;
         }
         if (c === "\\") {
           const next = input[j + 1];
-          if (next === void 0) return fail2(i);
+          if (next === void 0) return fail3(i);
           if (next === "\n") {
             j += 2;
             continue;
           }
-          text2 += '$`"\\'.includes(next) ? next : `\\${next}`;
+          text3 += '$`"\\'.includes(next) ? next : `\\${next}`;
           j += 2;
           continue;
         }
-        text2 += c;
+        text3 += c;
         j++;
       }
-      append(text2);
+      append(text3);
       i = j + 1;
       continue;
     }
-    if (ch === "`") return fail2(i);
+    if (ch === "`") return fail3(i);
     if (ch === "$") {
       const next = input[i + 1];
-      if (next === "(") return fail2(i);
+      if (next === "(") return fail3(i);
       if (next === "'") {
         let j = i + 2;
         while (j < input.length && input[j] !== "'") j += input[j] === "\\" ? 2 : 1;
-        if (j >= input.length) return fail2(i);
+        if (j >= input.length) return fail3(i);
         append(input.slice(i + 2, j));
         expands = true;
         i = j + 1;
@@ -25427,7 +25422,7 @@ function splitCommands(input) {
       continue;
     }
     if (ch === "\n") {
-      if (!endCommand(i)) return fail2(i);
+      if (!endCommand(i)) return fail3(i);
       i++;
       if (heredocs.length) {
         for (const doc of heredocs.splice(0)) {
@@ -25441,33 +25436,33 @@ function splitCommands(input) {
               found = true;
               break;
             }
-            if (doc.expand && (line.includes("`") || line.includes("$("))) return fail2(i);
+            if (doc.expand && (line.includes("`") || line.includes("$("))) return fail3(i);
           }
-          if (!found) return fail2(i);
+          if (!found) return fail3(i);
         }
         segStart = Math.min(i, input.length);
       }
       continue;
     }
     if (ch === ";") {
-      if (input[i + 1] === ";" || input[i + 1] === "&") return fail2(i);
-      if (!endCommand(i)) return fail2(i);
+      if (input[i + 1] === ";" || input[i + 1] === "&") return fail3(i);
+      if (!endCommand(i)) return fail3(i);
       i++;
       continue;
     }
     if (ch === "|") {
-      if (!endCommand(i)) return fail2(i);
+      if (!endCommand(i)) return fail3(i);
       i += input[i + 1] === "|" || input[i + 1] === "&" ? 2 : 1;
       segStart = i;
       continue;
     }
     if (ch === "&" && input[i + 1] === "&") {
-      if (!endCommand(i)) return fail2(i);
+      if (!endCommand(i)) return fail3(i);
       i += 2;
       segStart = i;
       continue;
     }
-    if (ch === "(" || ch === ")") return fail2(i);
+    if (ch === "(" || ch === ")") return fail3(i);
     if (ch === ">" || ch === "&" && input[i + 1] === ">") {
       if (ch === ">" && cur !== null && /^\d+$/.test(cur)) {
         cur = null;
@@ -25485,14 +25480,14 @@ function splitCommands(input) {
       while (k < input.length && !REDIRECT_STOP.test(input[k])) k++;
       const target = input.slice(j, k);
       const allowed = duplicate ? /^(\d+|-)$/.test(target) : target === "/dev/null";
-      if (!allowed) return fail2(i);
+      if (!allowed) return fail3(i);
       i = k;
       continue;
     }
-    if (ch === "&") return fail2(i);
+    if (ch === "&") return fail3(i);
     if (ch === "<") {
       const next = input[i + 1];
-      if (next === "(" || next === ">") return fail2(i);
+      if (next === "(" || next === ">") return fail3(i);
       if (cur !== null && /^\d+$/.test(cur)) {
         cur = null;
         expands = false;
@@ -25523,7 +25518,7 @@ function splitCommands(input) {
           delim += c;
           k++;
         }
-        if (!delim) return fail2(i);
+        if (!delim) return fail3(i);
         heredocs.push({ delim, expand: !quoted, strip });
         i = k;
         continue;
@@ -25535,16 +25530,16 @@ function splitCommands(input) {
     append(ch);
     i++;
   }
-  if (heredocs.length) return fail2(input.length);
-  if (!endCommand(input.length)) return fail2(input.length);
+  if (heredocs.length) return fail3(input.length);
+  if (!endCommand(input.length)) return fail3(input.length);
   return { segments };
 }
 var ASSIGNMENT = /^([A-Za-z_][A-Za-z0-9_]*)=/;
 var UNSAFE_ASSIGNMENT = /^(PATH|IFS|ENV|BASH_ENV|SHELL|PAGER|MANPAGER|EDITOR|VISUAL|LESSOPEN|LESSCLOSE|PS4|PROMPT_COMMAND|LD_[A-Z_]*|GIT_[A-Z_]*|BASH[A-Z_]*|SSH_[A-Z_]*|PYTHON[A-Z_]*|NODE_[A-Z_]*|PERL[A-Z0-9_]*|RUBY[A-Z_]*)$/;
 var BIN_DIRS = ["/usr/local/bin/", "/usr/bin/", "/usr/sbin/", "/bin/", "/sbin/"];
-var programName = (text2) => {
-  for (const dir of BIN_DIRS) if (text2.startsWith(dir) && !text2.slice(dir.length).includes("/")) return text2.slice(dir.length);
-  return text2;
+var programName = (text3) => {
+  for (const dir of BIN_DIRS) if (text3.startsWith(dir) && !text3.slice(dir.length).includes("/")) return text3.slice(dir.length);
+  return text3;
 };
 var isShortCluster = (arg) => /^-[^-]/.test(arg);
 var clusterHas = (args, chars) => args.some((arg) => isShortCluster(arg) && [...arg.slice(1)].some((c) => chars.includes(c)));
@@ -26035,8 +26030,8 @@ var CHECKED = {
   node: versionOnly("--version", "-v", "-V"),
   curl: curlSafe
 };
-function assignmentSafe(text2) {
-  const match = ASSIGNMENT.exec(text2);
+function assignmentSafe(text3) {
+  const match = ASSIGNMENT.exec(text3);
   return !!match && !UNSAFE_ASSIGNMENT.test(match[1]);
 }
 function simpleCommandSafe(input) {
@@ -26130,8 +26125,8 @@ function guardVerdict(guard, tool, command) {
   if (tool === "bash") return typeof command === "string" && isReadOnlyCommand(command) ? "allow" : "confirm";
   return "block";
 }
-var shorten = (text2, max) => {
-  const flat = text2.replace(/\s+/g, " ");
+var shorten = (text3, max) => {
+  const flat = text3.replace(/\s+/g, " ");
   return flat.length > max ? `${flat.slice(0, max - 1)}\u2026` : flat;
 };
 function summarizeEdits(params) {
@@ -26159,7 +26154,7 @@ import { randomBytes as randomBytes4 } from "node:crypto";
 var GIT_TIMEOUT_SECONDS = 10;
 var GIT_SUBJECT_MAX = 60;
 var LOCAL_LABEL = "local";
-var firstLine2 = (text2) => text2.split("\n")[0].trim();
+var firstLine2 = (text3) => text3.split("\n")[0].trim();
 function normalizeGitUrl(url) {
   let value = (url ?? "").trim();
   if (!value) return void 0;
@@ -26306,8 +26301,8 @@ var localProbe = {
 function describeCounts(label, localLabel, counts, local) {
   if (!counts.remoteOnly && !counts.localOnly) return `${label}: same commit as ${localLabel}`;
   const parts = [counts.remoteOnly ? `${counts.remoteOnly} ahead` : "", counts.localOnly ? `${counts.localOnly} behind` : ""].filter(Boolean);
-  const text2 = counts.localOnly ? parts.join(", ") : `${parts[0]} of`;
-  return `${label}: ${text2} ${localLabel} (${local.branch ?? "detached"} ${local.short})`;
+  const text3 = counts.localOnly ? parts.join(", ") : `${parts[0]} of`;
+  return `${label}: ${text3} ${localLabel} (${local.branch ?? "detached"} ${local.short})`;
 }
 async function compareGit(entries, probe = localProbe) {
   const locals = entries.filter((e) => e.repo !== void 0 && e.result.ok);
@@ -26350,7 +26345,7 @@ async function compareGit(entries, probe = localProbe) {
   }
   return out;
 }
-var clip2 = (text2, max) => text2.length > max ? `${text2.slice(0, max - 1)}\u2026` : text2;
+var clip2 = (text3, max) => text3.length > max ? `${text3.slice(0, max - 1)}\u2026` : text3;
 function formatGitLine(label, result) {
   if (!result.ok) return `- ${label}: git: unavailable (${result.reason})`;
   const { info } = result;
@@ -26372,12 +26367,12 @@ function formatGitBlock(entries, comparisons) {
 // ssh-remote-core/dist/copy.js
 var MAX_COPY_BYTES = 50 * 1024 * 1024;
 function parseCopyEndpoint(value, param) {
-  const text2 = typeof value === "string" ? value.trim() : "";
-  const colon = text2.indexOf(":");
-  const project = colon > 0 ? text2.slice(0, colon).trim() : "";
-  const path = colon > 0 ? text2.slice(colon + 1) : "";
+  const text3 = typeof value === "string" ? value.trim() : "";
+  const colon = text3.indexOf(":");
+  const project = colon > 0 ? text3.slice(0, colon).trim() : "";
+  const path = colon > 0 ? text3.slice(colon + 1) : "";
   if (!project || !path.trim()) {
-    throw new Error(`${param} must be ${LOCAL_FOCUS}:<path> or <project>:<path>${text2 ? `, got "${text2}"` : ""}`);
+    throw new Error(`${param} must be ${LOCAL_FOCUS}:<path> or <project>:<path>${text3 ? `, got "${text3}"` : ""}`);
   }
   return { project, path };
 }
@@ -26518,79 +26513,21 @@ async function copyFile(from, to, options) {
   }
 }
 
-// plugin/src/state.ts
-import { mkdirSync as mkdirSync4, readdirSync as readdirSync2, readFileSync as readFileSync4, unlinkSync as unlinkSync2 } from "node:fs";
-function writeSessionState(state) {
-  mkdirSync4(runtimeDir(), { recursive: true, mode: 448 });
-  atomicWriteFileSync(sessionFile(state.claudePid), JSON.stringify(state, null, 2) + "\n", 384);
+// ssh-remote-core/dist/format.js
+var NO_PROJECTS_HINT = "No remote projects are saved. Ask the user for name, ssh command and directory, or let them run: ssh-remote add NAME SSH CWD";
+function formatSavedList(projects, stateOf, empty = NO_PROJECTS_HINT) {
+  const names = Object.keys(projects);
+  if (!names.length) return empty;
+  return names.map((name) => {
+    const project = projects[name];
+    const session = stateOf(name);
+    const state = session ? session.connected ? "connected" : "disconnected" : "saved";
+    const line = `${name} | ${project.ssh} | ${session?.cwd ?? project.cwd} | ${state} | ${project.note ?? ""}`.replace(/ \| $/, "");
+    const extra = [project.guard ? `guard: ${project.guard}` : "", project.local ? `local: ${project.local}` : ""].filter(Boolean);
+    return extra.length ? `${line}
+  ${extra.join("; ")}` : line;
+  }).join("\n");
 }
-function removeSessionState(claudePid) {
-  try {
-    unlinkSync2(sessionFile(claudePid));
-  } catch {
-  }
-}
-function readHookFile(claudePid) {
-  try {
-    const file = JSON.parse(readFileSync4(hookFile(claudePid), "utf8"));
-    return file?.version === 1 && file.claudePid === claudePid && typeof file.transcriptPath === "string" && file.transcriptPath ? file : void 0;
-  } catch {
-    return void 0;
-  }
-}
-
-// plugin/src/text.ts
-var REMOTE_ACTIONS = ["list", "connect", "disconnect", "status", "chdir", "memory", "copy", "forward", "unforward", "forget", "add", "edit", "remove"];
-function serverInstructions(savedCount) {
-  return `Tools for saved remote SSH projects. Claude Code's built-in tools act only on this machine: use these tools, with project=<name>, for anything on a remote project, and never reach remote paths through local tools.
-- remote(action="list") shows saved projects; remote(action="connect", name=<exact name>) connects one and returns its AGENTS.md and CLAUDE.md instructions and memory: follow them while working there. A project already used in this conversation reconnects by itself when a tool names it (its instructions come back with that result); any other project needs connect first.
-- Stay connected for the whole session (connections are pooled and cheap); disconnect only when the user asks.
-- Logins use the user's OpenSSH (~/.ssh/config, known_hosts, keys, agent); when one needs the user, the error says exactly what to ask them to do.
-- Relative paths resolve against the project's directory (change it with remote action="chdir"); every bash call starts there.
-- Guards: readonly blocks write/edit and asks the user before bash that is not read-only; confirm asks before write/edit/bash. Never retry a blocked or declined call.
-- Add, edit or remove saved projects, or delete memory entries, only when the user asks. ${savedCount} saved project(s).`;
-}
-function toolDescriptions(limits) {
-  return {
-    remote: "Manage remote SSH projects: list; connect by exact name; disconnect (only this conversation); status (connections plus git state of local and connected projects); chdir; memory (the project's memory file); copy one file between local:<path> and <project>:<path>; forward/unforward local ports; forget (ends the shared SSH login for the project's host; every session using it must log in again); add (saves and connects: checks the login and the directory)/edit/remove saved projects (only when the user asks).",
-    read: `Read a file on a connected remote project. Returns numbered lines (cat -n format), at most ${limits.readMaxLines} lines / ${formatSize(limits.readMaxBytes)} per call; page with offset (1-based line) and limit. Images are returned as images.`,
-    edit: "Exact string replacement in a file on a connected remote project, like the local Edit tool: old_string must occur exactly once unless replace_all is true. Read the file first.",
-    write: "Create or overwrite a file on a connected remote project (parent directories are created; the write is atomic).",
-    bash: `Run a bash command on a connected remote project, starting in its directory (cd does not persist between calls). Returns the last ${limits.execMaxLines} lines / ${formatSize(limits.execMaxBytes)} of combined stdout and stderr; when cut, the full output is saved to a local file. timeout in ms (default 120000, max 3600000). For file contents use read, which keeps the beginning and pages with offset.`,
-    grep: "Search file contents on a connected remote project (ripgrep, or grep -r when rg is missing). Returns matching lines as file:line, up to limit matches (default 100).",
-    glob: "Find files by glob pattern (for example **/*.py) on a connected remote project. Returns paths relative to path (default: the project directory)."
-  };
-}
-var PARAM = {
-  project: "Connected remote project",
-  file_path: "Absolute, ~/ or project-relative path",
-  path: "Directory or file (default: project directory)",
-  offset: "First line, 1-based",
-  limit: "Max lines",
-  old_string: "Text to replace",
-  new_string: "Replacement text",
-  replace_all: "Replace every occurrence",
-  timeout: "Milliseconds",
-  stdin_file: "Local file streamed to the command's stdin, e.g. SQL for psql -f -",
-  pattern: "Regex",
-  globPattern: "Glob, e.g. **/*.py",
-  glob: "Only files matching this glob",
-  ignore_case: "Case-insensitive",
-  literal: "Fixed string, not regex",
-  context: "Lines around each match",
-  grepLimit: "Max matches (default 100)",
-  globLimit: "Max results (default 1000)",
-  name: "Exact project name",
-  ssh: "ssh command or target, e.g. me@host or a config alias",
-  cwd: "Remote directory (~ ok), for add, edit, chdir",
-  note: "One-line note; empty clears",
-  guard: "readonly or confirm; empty clears",
-  local: "Local checkout path for git comparison; empty clears",
-  forwards: "Space-separated LOCAL_PORT:REMOTE_HOST:REMOTE_PORT",
-  from: "copy source: local:<path> or <project>:<path>",
-  to: "copy destination file, same form",
-  overwrite: "copy: replace an existing destination"
-};
 var describeProject = (name, sshCommand, cwd) => `${name} (${sshCommand}, ${cwd})`;
 var connectedLine = (description) => `Connected ${description}`;
 var savedAndConnectedLine = (description) => `Saved and connected ${description}`;
@@ -26613,145 +26550,67 @@ function cwdOfLine(line, name, sshCommand) {
   return void 0;
 }
 
-// plugin/src/transcript.ts
-var TOOL_NAME = /^mcp__.*ssh__(remote|bash|read|edit|write|grep|glob)$/;
-var PROJECT_TOOLS = /* @__PURE__ */ new Set(["bash", "read", "edit", "write", "grep", "glob"]);
-var NAME_ACTIONS = /* @__PURE__ */ new Set(["connect", "chdir", "forward"]);
-var DROP_ACTIONS = /* @__PURE__ */ new Set(["disconnect", "forget", "remove"]);
-var str = (value) => typeof value === "string" && value ? value : void 0;
-function activeBranch(jsonl) {
-  const byUuid = /* @__PURE__ */ new Map();
-  let last;
-  for (const line of jsonl.split("\n")) {
-    if (!line.trim()) continue;
-    let entry;
-    try {
-      entry = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    const uuid2 = str(entry?.uuid);
-    if (!uuid2) continue;
-    const link = { uuid: uuid2, parent: str(entry.parentUuid) ?? str(entry.logicalParentUuid) ?? null, ...line.includes('"tool_use"') || line.includes('"tool_result"') ? { body: entry } : {} };
-    byUuid.set(uuid2, link);
-    if (entry.isSidechain !== true) last = link;
-  }
-  const chain = [];
-  const seen = /* @__PURE__ */ new Set();
-  for (let cur = last; cur && !seen.has(cur.uuid); cur = cur.parent ? byUuid.get(cur.parent) : void 0) {
-    seen.add(cur.uuid);
-    chain.push(cur);
-  }
-  return chain.reverse();
-}
-var resultText = (content) => typeof content === "string" ? content : Array.isArray(content) ? content.map((c) => c?.type === "text" && typeof c.text === "string" ? c.text : "").join("\n") : "";
-function usedProjects(jsonl, savedSshCommandOf) {
-  const used = /* @__PURE__ */ new Map();
-  const calls = /* @__PURE__ */ new Map();
-  const sshCommands = /* @__PURE__ */ new Map();
-  const sshCommandOf = (name) => {
-    if (!sshCommands.has(name)) sshCommands.set(name, savedSshCommandOf(name));
-    return sshCommands.get(name);
-  };
-  const use = (name, text2, leadingOnly, failed) => {
-    const ssh = name && name !== "local" ? sshCommandOf(name) : void 0;
-    if (!name || ssh === void 0) return;
-    let cwd;
-    let reconnected = false;
-    for (const line of text2.split("\n")) {
-      if (leadingOnly && !line.startsWith("[remote] ")) break;
-      if (line.startsWith(reconnectedPrefix(name))) reconnected = true;
-      cwd = cwdOfLine(line, name, ssh) ?? cwd;
-    }
-    if (failed && !reconnected) return;
-    used.set(name, { cwd: cwd ?? used.get(name)?.cwd });
-  };
-  for (const { body } of activeBranch(jsonl)) {
-    const content = body?.message?.content;
-    if (!Array.isArray(content)) continue;
-    for (const block of content) {
-      if (block?.type === "tool_use" && typeof block.id === "string") {
-        const tool = TOOL_NAME.exec(String(block.name))?.[1];
-        if (tool && block.input && typeof block.input === "object") calls.set(block.id, { tool, input: block.input });
-      } else if (block?.type === "tool_result") {
-        const call = calls.get(block.tool_use_id);
-        if (!call) continue;
-        const failed = block.is_error === true;
-        const text2 = resultText(block.content);
-        const { tool, input } = call;
-        if (tool === "remote") {
-          const name = str(input.name);
-          const action = str(input.action) ?? "";
-          if (failed) continue;
-          if (name && DROP_ACTIONS.has(action)) used.delete(name);
-          else if (name && NAME_ACTIONS.has(action)) use(name, text2, false, false);
-          else if (action === "copy") {
-            for (const spec of [input.from, input.to]) {
-              const endpoint = typeof spec === "string" ? spec.slice(0, Math.max(0, spec.indexOf(":"))).trim() : "";
-              if (endpoint) use(endpoint, text2, true, false);
-            }
-          }
-        } else if (PROJECT_TOOLS.has(tool)) use(str(input.project), text2, true, failed);
-      }
-    }
-  }
-  return used;
-}
-
-// plugin/src/session.ts
-var firstLine3 = (text2) => text2.split("\n")[0] ?? text2;
+// ssh-remote-core/dist/session.js
+var firstLine3 = (text3) => text3.split("\n")[0] ?? text3;
 var notConnectedMessage = (name) => `Remote project "${name}" is not connected in this session; connect it first with remote(action="connect", name="${name}").`;
-var guardBlocked = (project, tool) => `Blocked: ${project} has guard readonly, which forbids ${tool === "copy" ? "copying files into it" : tool}. Ask the user to make this change or to relax the guard (ssh-remote edit ${project} guard=).`;
 var guardWhat = (tool) => tool === "bash" ? "command" : tool;
-var guardDeclined = (project, guard, tool) => `The user declined this ${guardWhat(tool)} on ${project} (guard: ${guard}). Do not retry; ask the user how to proceed.`;
-var guardCancelled = (project, guard, tool) => `The approval dialog for this ${guardWhat(tool)} on ${project} (guard: ${guard}) was cancelled or could not be shown, so it did not run. Hosts that embed Claude Code (for example Paseo) and headless claude -p cancel these dialogs automatically. Do not retry; tell the user it needs approval in an interactive Claude Code session, or a relaxed guard (ssh-remote edit ${project} guard=).`;
-var guardTimedOut = (project, guard, tool, seconds) => `Nobody answered the approval dialog for this ${guardWhat(tool)} on ${project} (guard: ${guard}) within ${seconds} s, so it did not run. Do not retry; ask the user how to proceed.`;
-var guardCannotAsk = (project, guard, tool, unsafe) => `${tool} on ${project} (guard: ${guard}) needs the user's approval, but this client cannot ask.${unsafe ? ` ${unsafe}` : ""} Do not retry; ask the user to run it or to relax the guard (ssh-remote edit ${project} guard=).`;
-function createSession(deps) {
-  const localCwd = process.env.CLAUDE_PROJECT_DIR || process.cwd();
-  const claudePid = process.ppid;
-  const route = { kind: desktopPromptsAvailable() ? "desktop" : "none" };
-  const transport = createOpenSsh({ route, legacyKnownHostsFile: KNOWN_HOSTS_FILE });
-  const loginCommand = (name) => `ssh-remote login ${name}`;
+var defaultGuardCancelMessage = (project, guard, tool, relaxCommand) => `The approval dialog for this ${guardWhat(tool)} on ${project} (guard: ${guard}) was cancelled or could not be shown, so it did not run. Do not retry; ask the user to approve it or to relax the guard (${relaxCommand}).`;
+function createSessionRuntime(options) {
+  const stateDir = options.stateDir;
+  const configFile2 = configFile(stateDir);
+  const memoryDir2 = memoryDir(stateDir);
+  const knownHostsFile2 = knownHostsFile(stateDir);
+  const ownsTransport = !options.transport;
+  const transport = options.transport ?? createOpenSsh({
+    route: typeof options.route === "function" ? void 0 : options.route,
+    legacyKnownHostsFile: knownHostsFile2
+  });
+  const resolveRoute = () => typeof options.route === "function" ? options.route() : options.route;
+  const localCwd = () => typeof options.localCwd === "function" ? options.localCwd() : options.localCwd ?? process.cwd();
+  const loginCommand = (name) => options.loginCommand?.(name);
+  const relaxGuardCommand = options.relaxGuardCommand ?? ((name) => `ssh-remote edit ${name} guard=`);
+  const localToolHint = options.localToolHint ?? "the local tools";
+  const memoryEditHint = options.memoryEditHint ?? "the local Edit tool";
+  const contextGroups = options.contextGroups ?? SHARED_CONTEXT_GROUPS;
+  const guardBlocked = (project, tool) => `Blocked: ${project} has guard readonly, which forbids ${tool === "copy" ? "copying files into it" : tool}. Ask the user to make this change or to relax the guard (${relaxGuardCommand(project)}).`;
+  const guardDeclined = (project, guard, tool) => `The user declined this ${guardWhat(tool)} on ${project} (guard: ${guard}). Do not retry; ask the user how to proceed.`;
+  const guardCancelled = (project, guard, tool) => options.guardCancelMessage ? options.guardCancelMessage(project, guard, tool) : defaultGuardCancelMessage(project, guard, tool, relaxGuardCommand(project));
+  const guardTimedOut = (project, guard, tool, seconds) => `Nobody answered the approval dialog for this ${guardWhat(tool)} on ${project} (guard: ${guard}) within ${seconds} s, so it did not run. Do not retry; ask the user how to proceed.`;
+  const guardCannotAsk = (project, guard, tool, unsafe) => `${tool} on ${project} (guard: ${guard}) needs the user's approval, but this client cannot ask.${unsafe ? ` ${unsafe}` : ""} Do not retry; ask the user to run it or to relax the guard (${relaxGuardCommand(project)}).`;
   const loginFailure = (error2, name) => error2 instanceof SshLoginError ? new Error(describeLoginError(error2, { project: name, loginCommand: loginCommand(name), idle: transport.loginIdle })) : error2;
   const projects = [];
   const forwards = /* @__PURE__ */ new Map();
   const reconnecting = /* @__PURE__ */ new Map();
   const contextCache = /* @__PURE__ */ new Map();
+  const contextAttempts = /* @__PURE__ */ new Map();
+  const contextFetches = /* @__PURE__ */ new Map();
   const pendingNotes = [];
   const delivered = /* @__PURE__ */ new Map();
   const redeliver = /* @__PURE__ */ new Set();
   const connecting = /* @__PURE__ */ new Map();
   const intros = /* @__PURE__ */ new Map();
-  let transcriptCache;
   let generation = 0;
-  const catalog2 = () => loadCatalog(CONFIG_FILE);
+  const catalog = () => loadCatalog(configFile2);
   const findSession = (name) => projects.find((p) => p.name === name);
   const connectedUsing = (key) => key ? projects.filter((p) => p.connected && p.key === key) : [];
   const persist = () => {
     try {
-      const saved = catalog2().projects;
-      writeSessionState({
-        version: 1,
-        claudePid,
-        serverPid: process.pid,
-        sessionId: process.env.CLAUDE_CODE_SESSION_ID || null,
-        stateDir: stateDir(),
-        updatedAt: Date.now(),
-        projects: projects.map(({ name, cwd, connected }) => ({ name, cwd, connected, ...saved[name]?.guard ? { guard: saved[name].guard } : {} }))
-      });
+      options.onStateChange?.(projects);
     } catch {
     }
   };
-  const announce = (text2) => {
-    if (!pendingNotes.includes(text2)) pendingNotes.push(text2);
+  const announce = (text3) => {
+    if (!pendingNotes.includes(text3)) {
+      pendingNotes.push(text3);
+      options.onAnnounce?.(text3);
+    }
   };
   const takeNotes = () => pendingNotes.splice(0);
   let dialogQueue = Promise.resolve();
   const ask = (message, signal) => {
     const run = async () => {
       if (signal?.aborted) throw abortedError();
-      return deps.elicit(message, signal);
+      return options.confirm(message, signal);
     };
     const turn = dialogQueue.then(run, run);
     dialogQueue = turn.then(() => void 0, () => void 0);
@@ -26791,7 +26650,9 @@ function createSession(deps) {
       }
       persist();
       for (const project of connectedUsing(key)) void loadContext(project, conn.client);
-      announce(`Connection reconnected automatically: ${connectedUsing(key).map((p) => p.name).join(", ")}${notes.length ? ` (${notes.join("; ")})` : ""}`);
+      const names = connectedUsing(key).map((p) => p.name).join(", ");
+      options.onNotify?.(notes.length ? `SSH remote reconnected (${names}); ${notes.join("; ")}` : `SSH remote reconnected automatically: ${names}`, notes.length ? "warning" : "info");
+      announce(`Connection reconnected automatically: ${names}${notes.length ? ` (${notes.join("; ")})` : ""}`);
       return conn;
     })().finally(() => reconnecting.delete(key));
     reconnecting.set(key, attempt);
@@ -26801,6 +26662,7 @@ function createSession(deps) {
     const users = connectedUsing(conn.key);
     if (!users.length) return;
     const started = generation;
+    options.onTransientStatus?.(`reconnecting ${users.map((p) => p.name).join(", ")}\u2026`);
     try {
       await reconnectConn(users[0], conn.client);
     } catch (error2) {
@@ -26810,6 +26672,8 @@ function createSession(deps) {
         void stopForwards(project.name);
       }
       persist();
+      options.onReconnectFailed?.(users, error2);
+      options.onNotify?.(`SSH remote automatic reconnection failed (${users.map((p) => p.name).join(", ")}): ${firstLine3(error2.message)}`, "error");
       announce(`Connection lost and automatic reconnection failed (${firstLine3(error2.message)}); ${users.map((p) => p.name).join(", ")} will reconnect on the next call that names them.`);
     }
   }
@@ -26830,41 +26694,87 @@ function createSession(deps) {
     }
   };
   const contextKey = (rt) => `${rt.name}\0${rt.cwd}`;
-  const cachedInstructions = (rt) => contextCache.get(contextKey(rt)) ?? [];
+  const cachedInstructions = (rt) => contextCache.get(contextKey(rt))?.files ?? [];
+  const contextFetchedAt = (rt) => contextCache.get(contextKey(rt))?.fetchedAt;
   const dropContext = (name) => {
     for (const key of [...contextCache.keys()]) if (key.startsWith(`${name}\0`)) contextCache.delete(key);
+    for (const key of [...contextAttempts.keys()]) if (key.startsWith(`${name}\0`)) contextAttempts.delete(key);
+    for (const key of [...contextFetches.keys()]) if (key.startsWith(`${name}\0`)) contextFetches.delete(key);
   };
-  const refreshContext = async (rt, client) => {
-    const delimiter = newDelimiter();
-    const timeoutSeconds = CONTEXT_FETCH_TIMEOUT_SECONDS;
-    let timer;
-    const output = await Promise.race([
-      execRemote(client, buildContextScript(rt.cwd, delimiter, void 0, CLAUDE_CODE_CONTEXT_GROUPS), false, timeoutSeconds),
-      new Promise((_, reject) => {
-        timer = setTimeout(() => reject(new Error(`remote did not answer within ${timeoutSeconds + 2} seconds`)), (timeoutSeconds + 2) * 1e3);
-      })
-    ]).finally(() => clearTimeout(timer));
-    contextCache.set(contextKey(rt), parseContextOutput(output, delimiter));
+  const refreshContext = (rt, client, timeoutSeconds = CONTEXT_FETCH_TIMEOUT_SECONDS) => {
+    const key = contextKey(rt);
+    const inflight = contextFetches.get(key);
+    if (inflight) return inflight;
+    const started = generation;
+    const fetch2 = (async () => {
+      contextAttempts.set(key, Date.now());
+      const delimiter = newDelimiter();
+      let timer;
+      const output = await Promise.race([
+        execRemote(client, buildContextScript(rt.cwd, delimiter, void 0, contextGroups), false, timeoutSeconds),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error(`remote did not answer within ${timeoutSeconds + 2} seconds`)), (timeoutSeconds + 2) * 1e3);
+        })
+      ]).finally(() => clearTimeout(timer));
+      const entry = { files: parseContextOutput(output, delimiter), fetchedAt: Date.now() };
+      if (generation === started) contextCache.set(key, entry);
+      return entry;
+    })().finally(() => {
+      if (contextFetches.get(key) === fetch2) contextFetches.delete(key);
+    });
+    contextFetches.set(key, fetch2);
+    return fetch2;
   };
   const loadContext = async (rt, client) => {
+    const started = generation;
     try {
       if (client) await refreshContext(rt, client);
       else await withReconnect(rt, (live) => refreshContext(rt, live));
-      rt.contextError = void 0;
+      if (generation === started) rt.contextError = void 0;
     } catch (error2) {
-      rt.contextError = firstLine3(error2.message);
+      if (generation === started) rt.contextError = firstLine3(error2.message);
     }
+  };
+  const ensureFreshContext = async (rt) => {
+    const key = contextKey(rt);
+    const entry = contextCache.get(key);
+    const client = rt.key ? pool.get(rt.key)?.client : void 0;
+    const now = Date.now();
+    const due = !entry || now - entry.fetchedAt > CONTEXT_MAX_AGE_MS;
+    if (due && client && !contextFetches.has(key) && now - (contextAttempts.get(key) ?? 0) > CONTEXT_RETRY_BACKOFF_MS) {
+      let timer;
+      const started = generation;
+      try {
+        await Promise.race([
+          refreshContext(rt, client, CONTEXT_PROMPT_TIMEOUT_MS / 1e3).then(
+            () => {
+              if (generation === started) rt.contextError = void 0;
+            },
+            (error2) => {
+              if (generation === started) rt.contextError = firstLine3(error2.message);
+            }
+          ),
+          new Promise((resolve22) => {
+            timer = setTimeout(resolve22, CONTEXT_PROMPT_TIMEOUT_MS);
+          })
+        ]);
+      } catch {
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+    return cachedInstructions(rt);
   };
   const memorySnapshot = (name, ssh) => {
     try {
-      ensureProjectMemory(MEMORY_DIR, name, ssh);
+      ensureProjectMemory(memoryDir2, name, ssh);
     } catch {
     }
-    return projectMemorySnapshot(MEMORY_DIR, name);
+    return projectMemorySnapshot(memoryDir2, name);
   };
   const contextNow = (rt) => {
     const files = cachedInstructions(rt);
-    const memory = memorySnapshot(rt.name, catalog2().projects[rt.name]?.ssh);
+    const memory = memorySnapshot(rt.name, catalog().projects[rt.name]?.ssh);
     const digest = createHash("sha256").update(JSON.stringify({
       files: files.map(({ path, content }) => ({ path, content })),
       memory: memory.error === void 0 ? { entries: memory.entries } : { error: memory.error },
@@ -26873,10 +26783,10 @@ function createSession(deps) {
     return { text: formatSwitchContext(rt.name, files, memory, { fetchError: rt.contextError }), digest };
   };
   const switchContextText = (rt) => {
-    const { text: text2, digest } = contextNow(rt);
+    const { text: text3, digest } = contextNow(rt);
     delivered.set(rt.name, { digest, at: Date.now() });
     redeliver.delete(rt.name);
-    return text2;
+    return text3;
   };
   const connectContextText = (rt) => {
     const { digest } = contextNow(rt);
@@ -26908,19 +26818,19 @@ ${switchContextText(rt)}`;
     intros.delete(name);
     return findSession(name)?.connected ? intro : void 0;
   };
-  const describe2 = (rt, saved = catalog2().projects) => describeProject(rt.name, rt.parsed?.command ?? saved[rt.name]?.ssh ?? "not saved", rt.cwd);
+  const describe2 = (rt, saved = catalog().projects) => describeProject(rt.name, rt.parsed?.command ?? saved[rt.name]?.ssh ?? "not saved", rt.cwd);
   const connectReport = (rt, header, unavailableCwd) => {
-    const project = catalog2().projects[rt.name];
+    const project = catalog().projects[rt.name];
     const lines = [header];
     if (unavailableCwd) lines.push(`SSH remote directory unavailable: ${unavailableCwd}; connected ${rt.name} in default directory ${rt.cwd}`);
     if (project?.guard) lines.push(`Guard: ${project.guard} (${guardMeaning(project.guard)})`);
     if (project?.note) lines.push(`Note: ${project.note}`);
     lines.push(connectContextText(rt));
-    lines.push(`Memory file: ${projectMemoryPath(MEMORY_DIR, rt.name)} (edit it with the local Edit tool only when the user asks to remember or forget something).`);
+    lines.push(`Memory file: ${projectMemoryPath(memoryDir2, rt.name)} (edit it with ${memoryEditHint} only when the user asks to remember or forget something).`);
     return lines.join("\n");
   };
-  const connectNow = async (name, signal, startCwd) => {
-    const saved = catalog2();
+  const connectNow = async (name, signal, startCwd, route) => {
+    const saved = catalog();
     const project = saved.projects[name];
     if (!project) throw new Error(unknownProjectMessage(saved, name));
     const parsed = parseSshCommand(project.ssh);
@@ -26931,10 +26841,11 @@ ${switchContextText(rt)}`;
       await loadContext(rt);
       return { rt, already: true };
     }
+    options.onTransientStatus?.(`connecting ${name}\u2026`);
     let resolved2;
     const started = generation;
     try {
-      const conn = await untilAborted(pool.acquire(parsed, route, signal), signal);
+      const conn = await untilAborted(pool.acquire(parsed, route ?? resolveRoute(), signal), signal);
       resolved2 = await resolveCwd(conn.client, startCwd ?? rt?.cwd ?? project.cwd);
       if (generation !== started) throw new Error("The session was reset while connecting; connect again.");
     } catch (error2) {
@@ -26949,13 +26860,13 @@ ${switchContextText(rt)}`;
     await loadContext(rt);
     return { rt, already: false, unavailableCwd: resolved2.unavailableCwd };
   };
-  const connectShared = (name, signal, options = {}) => {
+  const connectShared = (name, signal, connectOptions = {}) => {
     const running = connecting.get(name);
     if (running) return running;
     const started = generation;
     const attempt = (async () => {
-      const outcome = await connectNow(name, signal, options.cwd);
-      if (options.auto && generation === started) intros.set(name, connectReport(outcome.rt, reconnectedLine(describe2(outcome.rt)), outcome.unavailableCwd));
+      const outcome = await connectNow(name, signal, connectOptions.cwd, connectOptions.route);
+      if (connectOptions.auto && generation === started) intros.set(name, connectReport(outcome.rt, reconnectedLine(describe2(outcome.rt)), outcome.unavailableCwd));
       return outcome;
     })().finally(() => {
       if (connecting.get(name) === attempt) connecting.delete(name);
@@ -26963,17 +26874,25 @@ ${switchContextText(rt)}`;
     connecting.set(name, attempt);
     return attempt;
   };
-  const connect = async (name, signal, options = {}) => {
-    const { rt, already, unavailableCwd } = await connectShared(name, signal);
-    const header = already ? alreadyConnectedLine(describe2(rt)) : (options.saved ? savedAndConnectedLine : connectedLine)(describe2(rt));
+  const connect = async (name, signal, connectOptions = {}) => {
+    const { rt, already, unavailableCwd } = await connectShared(name, signal, { route: connectOptions.route });
+    const header = already ? alreadyConnectedLine(describe2(rt)) : (connectOptions.saved ? savedAndConnectedLine : connectedLine)(describe2(rt));
     return connectReport(rt, header, unavailableCwd);
   };
-  const probeProject = async (name, ssh, cwd, signal, keep = false) => {
+  const withReconnectOn = async (parsed, conn, operation, route) => {
+    try {
+      return await operation(conn.client);
+    } catch (error2) {
+      if (!isReconnectable(error2)) throw error2;
+      return operation((await pool.reconnect(parsed, conn.client, route ?? resolveRoute())).client);
+    }
+  };
+  const probeProject = async (name, ssh, cwd, signal, keep = false, route) => {
     const parsed = parseSshCommand(ssh);
     const key = poolKey(parsed);
     try {
-      const conn = await untilAborted(pool.acquire(parsed, route, signal), signal);
-      const check = await withReconnectOn(parsed, conn, (client) => checkDirectory(client, cwd));
+      const conn = await untilAborted(pool.acquire(parsed, route ?? resolveRoute(), signal), signal);
+      const check = await withReconnectOn(parsed, conn, (client) => checkDirectory(client, cwd), route);
       if ((!check.exists || !keep) && !connectedUsing(key).length) pool.close(key);
       return probeDirectoryResult(check, cwd);
     } catch (error2) {
@@ -26981,17 +26900,9 @@ ${switchContextText(rt)}`;
       return probeFailure(error2, name, loginCommand(name), transport.loginIdle);
     }
   };
-  const withReconnectOn = async (parsed, conn, operation) => {
-    try {
-      return await operation(conn.client);
-    } catch (error2) {
-      if (!isReconnectable(error2)) throw error2;
-      return operation((await pool.reconnect(parsed, conn.client, route)).client);
-    }
-  };
   const disconnect = async (name, endLogin = false) => {
     let rt = findSession(name);
-    const saved = catalog2().projects[name];
+    const saved = catalog().projects[name];
     const parsed = rt?.parsed ?? (() => {
       try {
         return parseSshCommand(saved?.ssh ?? "");
@@ -27035,36 +26946,14 @@ ${switchContextText(rt)}`;
     await loadContext(rt);
     return resolved2;
   };
-  const usedInConversation = () => {
-    const saved = catalog2().projects;
-    const ssh = (name) => {
-      try {
-        return saved[name] ? parseSshCommand(saved[name].ssh).command : void 0;
-      } catch {
-        return void 0;
-      }
-    };
-    try {
-      const path = readHookFile(claudePid)?.transcriptPath;
-      if (!path) return /* @__PURE__ */ new Map();
-      const { size, mtimeMs } = statSync2(path);
-      const cache = transcriptCache;
-      if (cache?.path === path && cache.size === size && cache.mtimeMs === mtimeMs) return cache.used;
-      const used = usedProjects(readFileSync5(path, "utf8"), ssh);
-      transcriptCache = { path, size, mtimeMs, used };
-      return used;
-    } catch {
-      return /* @__PURE__ */ new Map();
-    }
-  };
   const ensureProject = async (value, signal) => {
     if (typeof value !== "string" || !value.trim()) throw new Error("project is required: the name of a remote project connected in this session.");
-    if (value === "local") throw new Error(`"local" is this machine; use Claude Code's own tools for local files and commands.`);
+    if (value === "local") throw new Error(`"local" is this machine; use ${localToolHint} for local files and commands.`);
     const rt = findSession(value);
     if (rt?.connected) return rt;
-    const saved = catalog2();
+    const saved = catalog();
     if (!saved.projects[value]) throw new Error(rt ? notConnectedMessage(value) : unknownProjectMessage(saved, value));
-    const used = rt ? void 0 : usedInConversation().get(value);
+    const used = rt ? void 0 : options.discoverUsed?.(value);
     if (rt ? rt.disconnectedByRequest : !used) throw new Error(notConnectedMessage(value));
     try {
       return (await connectShared(value, signal, { cwd: used?.cwd, auto: true })).rt;
@@ -27088,32 +26977,47 @@ ${switchContextText(rt)}`;
       if (existing.project === rt.name) return;
       throw new Error(`Local port ${spec.localPort} is already forwarded for project ${existing.project}`);
     }
-    const server2 = createServer2((socket) => {
-      void withReconnect(rt, (client) => new Promise((resolve3, reject) => client.forwardOut("127.0.0.1", 0, spec.remoteHost, spec.remotePort, (error2, stream) => error2 ? reject(error2) : resolve3(stream)))).then((stream) => {
+    const server = createServer2((socket) => {
+      void withReconnect(rt, (client) => new Promise((resolve22, reject) => client.forwardOut("127.0.0.1", 0, spec.remoteHost, spec.remotePort, (error2, stream) => error2 ? reject(error2) : resolve22(stream)))).then((stream) => {
         socket.on("error", () => stream.close());
         stream.on("error", () => socket.destroy());
         socket.pipe(stream).pipe(socket);
       }, () => socket.destroy());
     });
-    await new Promise((resolve3, reject) => {
+    await new Promise((resolve22, reject) => {
       const onError = (error2) => {
-        server2.close();
+        server.close();
         reject(error2);
       };
-      server2.once("error", onError);
-      server2.listen(spec.localPort, "127.0.0.1", () => {
-        server2.off("error", onError);
-        server2.on("error", () => {
+      server.once("error", onError);
+      server.listen(spec.localPort, "127.0.0.1", () => {
+        server.off("error", onError);
+        server.on("error", () => {
         });
-        resolve3();
+        resolve22();
       });
     });
-    forwards.set(spec.localPort, { project: rt.name, spec, server: server2 });
+    forwards.set(spec.localPort, { project: rt.name, spec, server });
+  };
+  const startForwards = async (rt, values) => {
+    const started = [];
+    const failures = [];
+    for (const value of values) {
+      try {
+        const spec = parseForwardSpec(value);
+        await startForward(rt, spec);
+        started.push(serializeForward(spec));
+      } catch (error2) {
+        failures.push(`${value} (${error2.message})`);
+      }
+    }
+    if (failures.length) options.onNotify?.(`SSH remote forward(s) not started for ${rt.name}: ${failures.join("; ")}`, "warning");
+    return { started, failures };
   };
   const stopForwards = async (name) => {
     const stopped = [...forwards.entries()].filter(([, f]) => name === void 0 || f.project === name);
     for (const [port] of stopped) forwards.delete(port);
-    await Promise.all(stopped.map(([, f]) => new Promise((resolve3) => f.server.close(() => resolve3()))));
+    await Promise.all(stopped.map(([, f]) => new Promise((resolve22) => f.server.close(() => resolve22()))));
   };
   const parsedForwardValues = (value, fallback) => {
     const values = value?.trim() ? value.trim().split(/[\s,]+/) : fallback ?? [];
@@ -27122,14 +27026,15 @@ ${switchContextText(rt)}`;
   };
   const forward = async (rt, mappings) => {
     requireConnected(rt);
-    const values = parsedForwardValues(mappings, catalog2().projects[rt.name]?.forwards);
+    const values = parsedForwardValues(mappings, catalog().projects[rt.name]?.forwards);
     if (!values.length) throw new Error(`No port mappings given and project ${rt.name} has none saved; pass LOCAL_PORT:REMOTE_HOST:REMOTE_PORT or set forwards with edit`);
     const started = [];
     const failures = [];
     for (const value of values) {
       try {
-        await startForward(rt, parseForwardSpec(value));
-        started.push(`127.0.0.1:${parseForwardSpec(value).localPort}`);
+        const spec = parseForwardSpec(value);
+        await startForward(rt, spec);
+        started.push(`127.0.0.1:${spec.localPort}`);
       } catch (error2) {
         failures.push(`${value} (${error2.message})`);
       }
@@ -27159,32 +27064,33 @@ ${switchContextText(rt)}`;
       clearTimeout(timer);
     }
   };
-  const linkedLocalPath = (link) => {
+  const linkedLocalPath = (cwd, link) => {
     const value = link?.trim();
     if (!value) return void 0;
-    return resolve(localCwd, value === "~" || value.startsWith("~/") ? join6(homedir3(), value.slice(1)) : value);
+    return resolve(cwd, value === "~" || value.startsWith("~/") ? join6(homedir3(), value.slice(1)) : value);
   };
   const gitStatusLines = async (signal) => {
     try {
-      const saved = catalog2().projects;
+      const cwd = localCwd();
+      const saved = catalog().projects;
       const connected = projects.filter((p) => p.connected);
-      const sessionRepo = resolve(localCwd);
+      const sessionRepo = resolve(cwd);
       const linkLabels = /* @__PURE__ */ new Map();
       const linkOf = /* @__PURE__ */ new Map();
       for (const rt of connected) {
-        const path = linkedLocalPath(saved[rt.name]?.local);
+        const path = linkedLocalPath(cwd, saved[rt.name]?.local);
         if (!path || path === sessionRepo) continue;
         if (!linkLabels.has(path)) linkLabels.set(path, `${LOCAL_LABEL}:${rt.name}`);
         linkOf.set(rt.name, linkLabels.get(path));
       }
       const [local, linked, remote2] = await Promise.all([
-        gatherLocalGit(localCwd),
+        gatherLocalGit(cwd),
         Promise.all([...linkLabels.keys()].map((path) => gatherLocalGit(path))),
         Promise.all(connected.map((rt) => remoteGit(rt, signal)))
       ]);
       if (signal?.aborted) throw abortedError();
       const entries = [];
-      if (local.ok || local.reason !== "not a git repository") entries.push({ label: LOCAL_LABEL, result: local, repo: localCwd });
+      if (local.ok || local.reason !== "not a git repository") entries.push({ label: LOCAL_LABEL, result: local, repo: cwd });
       [...linkLabels].forEach(([path, label], index) => entries.push({ label, result: linked[index], repo: path }));
       connected.forEach((rt, index) => entries.push({ label: rt.name, result: remote2[index], ...linkOf.has(rt.name) ? { link: linkOf.get(rt.name) } : {} }));
       return formatGitBlock(entries, await compareGit(entries));
@@ -27194,7 +27100,7 @@ ${switchContextText(rt)}`;
     }
   };
   const statusText = async (signal) => {
-    const saved = catalog2().projects;
+    const saved = catalog().projects;
     const lines = [];
     if (!projects.length) lines.push("Nothing connected in this session.");
     for (const rt of projects) {
@@ -27206,7 +27112,7 @@ ${switchContextText(rt)}`;
     return [...lines, ...await gitStatusLines(signal)].join("\n");
   };
   const enforceGuard = async (tool, rt, params, signal) => {
-    const guard = catalog2().projects[rt.name]?.guard;
+    const guard = catalog().projects[rt.name]?.guard;
     const command = typeof params.command === "string" ? params.command : void 0;
     const verdict = guardVerdict(guard, tool, command);
     if (verdict === "allow") return;
@@ -27223,20 +27129,21 @@ ${guardConfirmBody(tool, params, unsafe)}${stdin}`, signal).catch((error2) => {
     if (answer === "accept") return;
     if (answer === "unsupported") throw new Error(guardCannotAsk(rt.name, guard, tool, unsafe));
     if (answer === "decline") throw new Error(guardDeclined(rt.name, guard, tool));
-    if (answer === "timeout") throw new Error(guardTimedOut(rt.name, guard, tool, deps.elicitationSeconds ?? 120));
+    if (answer === "timeout") throw new Error(guardTimedOut(rt.name, guard, tool, options.confirmationTimeoutSeconds ?? 120));
     throw new Error(guardCancelled(rt.name, guard, tool));
   };
-  const copy = async (fromSpec, toSpec, overwrite, signal) => {
+  const copy = async (fromSpec, toSpec, overwrite, signal, copyOptions) => {
+    const guarded = copyOptions?.guarded !== false;
     const from = parseCopyEndpoint(fromSpec, "from");
     const to = parseCopyEndpoint(toSpec, "to");
     const endpoint = async (name) => name === "local" ? void 0 : ensureProject(name, signal);
     const fromRt = await endpoint(from.project);
     const toRt = await endpoint(to.project);
-    if (toRt && guardVerdict(catalog2().projects[toRt.name]?.guard, "copy") === "block") throw new Error(guardBlocked(toRt.name, "copy"));
+    if (guarded && toRt && guardVerdict(catalog().projects[toRt.name]?.guard, "copy") === "block") throw new Error(guardBlocked(toRt.name, "copy"));
     const fromLabel = `${from.project}:${from.path}`;
     const toLabel = `${to.project}:${to.path}`;
     const withSide = async (rt, use) => {
-      if (!rt) return use(localSide(), localCwd);
+      if (!rt) return use(localSide(), localCwd());
       const client = await withReconnect(rt, async (live) => live, signal);
       return withSftp(client, (sftp) => use(remoteSide(rt.name, client, sftp), rt.cwd));
     };
@@ -27251,7 +27158,7 @@ ${guardConfirmBody(tool, params, unsafe)}${stdin}`, signal).catch((error2) => {
           signal,
           formatSize,
           beforeWrite: async (size) => {
-            if (toRt) await enforceGuard("copy", toRt, { from: fromLabel, to: toLabel, overwrite, size: formatSize(size) }, signal);
+            if (guarded && toRt) await enforceGuard("copy", toRt, { from: fromLabel, to: toLabel, overwrite, size: formatSize(size) }, signal);
           }
         }
       );
@@ -27259,9 +27166,9 @@ ${guardConfirmBody(tool, params, unsafe)}${stdin}`, signal).catch((error2) => {
     return `Copied ${formatSize(bytes)} from ${fromLabel} to ${toLabel}.`;
   };
   const memoryReport = (name, ssh) => {
-    const path = ensureProjectMemory(MEMORY_DIR, name, ssh);
+    const path = ensureProjectMemory(memoryDir2, name, ssh);
     try {
-      return { path, entries: loadProjectMemory(MEMORY_DIR, name) };
+      return { path, entries: loadProjectMemory(memoryDir2, name) };
     } catch (error2) {
       throw new Error(`Invalid project-memory JSON at ${path}: ${error2.message}`);
     }
@@ -27273,77 +27180,94 @@ ${guardConfirmBody(tool, params, unsafe)}${stdin}`, signal).catch((error2) => {
     projects.length = 0;
     pool.closeAll();
     contextCache.clear();
+    contextAttempts.clear();
+    contextFetches.clear();
     delivered.clear();
     redeliver.clear();
     reconnecting.clear();
     connecting.clear();
     intros.clear();
-    transcriptCache = void 0;
     pendingNotes.length = 0;
     persist();
     await stopping;
   };
-  const shutdown2 = async () => {
+  const shutdown = async () => {
     await stopForwards();
     pool.closeAll();
-    removeSessionState(claudePid);
+    if (ownsTransport) transport.dispose();
   };
   return {
-    localCwd,
-    claudePid,
-    catalog: catalog2,
+    stateDir,
+    configFile: configFile2,
+    memoryDir: memoryDir2,
+    knownHostsFile: knownHostsFile2,
+    transport,
+    pool,
     projects,
+    localCwd,
+    catalog,
     findSession,
+    connectedUsing,
     requireConnected,
     withReconnect,
-    ensureProject,
-    remotePath,
     connect,
+    connectNow,
+    connectShared,
+    probeProject,
     disconnect,
     remove,
     chdir,
-    describe: describe2,
+    ensureProject,
+    remotePath,
+    loadContext,
+    ensureFreshContext,
+    cachedInstructions,
+    contextFetchedAt,
+    dropContext,
+    memorySnapshot,
+    memoryReport,
     switchContextText,
     connectContextText,
     markContextDelivered,
-    takeIntro,
-    takeRedelivery,
     contextCompacted,
-    cachedInstructions,
-    memorySnapshot,
-    memoryReport,
-    probeProject,
-    forward,
+    takeRedelivery,
+    takeIntro,
+    describe: describe2,
     forwardsOf,
+    startForward,
+    startForwards,
     stopForwards,
-    persist,
+    forward,
+    gitStatusLines,
     statusText,
     enforceGuard,
     copy,
+    persist,
     announce,
     takeNotes,
     reset,
-    shutdown: shutdown2
+    shutdown
   };
 }
 
-// plugin/src/startup-log.ts
-import { appendFileSync, mkdirSync as mkdirSync5, readFileSync as readFileSync6 } from "node:fs";
+// ssh-remote-core/dist/startup-log.js
+import { appendFileSync, mkdirSync as mkdirSync4, readFileSync as readFileSync4 } from "node:fs";
 import { isAbsolute as isAbsolute2, join as join7 } from "node:path";
 var MAX_LINES = 400;
 var KEEP_LINES = 200;
-function createStartupLog(version2) {
-  const dir = usableDir(process.env.SSH_REMOTE_PLUGIN_DATA);
+function createStartupLog(version2, options) {
+  const dir = options?.dir !== void 0 ? usableDir(options.dir) : usableDir(process.env.SSH_REMOTE_PLUGIN_DATA);
+  const sessionId = options?.sessionId !== void 0 ? options.sessionId || "-" : process.env.CLAUDE_CODE_SESSION_ID || "-";
   const file = dir && isAbsolute2(dir) ? join7(dir, "startup.log") : void 0;
   return (event, fields = {}) => {
     if (!file) return;
     try {
-      const parts = [(/* @__PURE__ */ new Date()).toISOString(), event, `pid=${process.pid}`, `ppid=${process.ppid}`, `session=${process.env.CLAUDE_CODE_SESSION_ID || "-"}`, `version=${version2}`, `uptime_ms=${Math.round(process.uptime() * 1e3)}`];
+      const parts = [(/* @__PURE__ */ new Date()).toISOString(), event, `pid=${process.pid}`, `ppid=${process.ppid}`, `session=${sessionId}`, `version=${version2}`, `uptime_ms=${Math.round(process.uptime() * 1e3)}`];
       for (const [key, value] of Object.entries(fields)) parts.push(`${key}=${value}`);
-      mkdirSync5(dir, { recursive: true });
+      mkdirSync4(dir, { recursive: true });
       appendFileSync(file, `${parts.join(" ")}
 `, { mode: 384 });
-      const lines = readFileSync6(file, "utf8").split("\n").filter(Boolean);
+      const lines = readFileSync4(file, "utf8").split("\n").filter(Boolean);
       if (lines.length > MAX_LINES) atomicWriteFileSync(file, `${lines.slice(-KEEP_LINES).join("\n")}
 `, 384);
     } catch {
@@ -27351,8 +27275,63 @@ function createStartupLog(version2) {
   };
 }
 
-// plugin/src/tools.ts
-import { createReadStream as createReadStream2, statSync as statSync3 } from "node:fs";
+// ssh-remote-core/dist/mcp/text.js
+var REMOTE_ACTIONS = ["list", "connect", "disconnect", "status", "chdir", "memory", "copy", "forward", "unforward", "forget", "add", "edit", "remove"];
+function serverInstructions(savedCount, hostText) {
+  const instructionFiles = hostText.instructionFilesLabel ?? "AGENTS.md, CLAUDE.md, and GEMINI.md";
+  return `Tools for saved remote SSH projects. ${hostText.builtInToolsIntro}: use these tools, with project=<name>, for anything on a remote project, and never reach remote paths through local tools.
+- remote(action="list") shows saved projects; remote(action="connect", name=<exact name>) connects one and returns its ${instructionFiles} instructions and memory: follow them while working there. A project already used in this conversation reconnects by itself when a tool names it (its instructions come back with that result); any other project needs connect first.
+- Stay connected for the whole session (connections are pooled and cheap); disconnect only when the user asks.
+- Logins use the user's OpenSSH (~/.ssh/config, known_hosts, keys, agent); when one needs the user, the error says exactly what to ask them to do.
+- Relative paths resolve against the project's directory (change it with remote action="chdir"); every bash call starts there.
+- Guards: readonly blocks write/edit and asks the user before bash that is not read-only; confirm asks before write/edit/bash. Never retry a blocked or declined call.
+- Add, edit or remove saved projects, or delete memory entries, only when the user asks. ${savedCount} saved project(s).`;
+}
+function toolDescriptions(limits, hostText) {
+  const editRef = hostText?.editToolReference ?? "the local Edit tool";
+  return {
+    remote: "Manage remote SSH projects: list; connect by exact name; disconnect (only this conversation); status (connections plus git state of local and connected projects); chdir; memory (the project's memory file); copy one file between local:<path> and <project>:<path>; forward/unforward local ports; forget (ends the shared SSH login for the project's host; every session using it must log in again); add (saves and connects: checks the login and the directory)/edit/remove saved projects (only when the user asks).",
+    read: `Read a file on a connected remote project. Returns numbered lines (cat -n format), at most ${limits.readMaxLines} lines / ${formatSize(limits.readMaxBytes)} per call; page with offset (1-based line) and limit. Images are returned as images.`,
+    edit: `Exact string replacement in a file on a connected remote project, like ${editRef}: old_string must occur exactly once unless replace_all is true. Read the file first.`,
+    write: "Create or overwrite a file on a connected remote project (parent directories are created; the write is atomic).",
+    bash: `Run a bash command on a connected remote project, starting in its directory (cd does not persist between calls). Returns the last ${limits.execMaxLines} lines / ${formatSize(limits.execMaxBytes)} of combined stdout and stderr; when cut, the full output is saved to a local file. timeout in ms (default 120000, max 3600000). For file contents use read, which keeps the beginning and pages with offset.`,
+    grep: "Search file contents on a connected remote project (ripgrep, or grep -r when rg is missing). Returns matching lines as file:line, up to limit matches (default 100).",
+    glob: "Find files by glob pattern (for example **/*.py) on a connected remote project. Returns paths relative to path (default: the project directory)."
+  };
+}
+var PARAM = {
+  project: "Connected remote project",
+  file_path: "Absolute, ~/ or project-relative path",
+  path: "Directory or file (default: project directory)",
+  offset: "First line, 1-based",
+  limit: "Max lines",
+  old_string: "Text to replace",
+  new_string: "Replacement text",
+  replace_all: "Replace every occurrence",
+  timeout: "Milliseconds",
+  stdin_file: "Local file streamed to the command's stdin, e.g. SQL for psql -f -",
+  pattern: "Regex",
+  globPattern: "Glob, e.g. **/*.py",
+  glob: "Only files matching this glob",
+  ignore_case: "Case-insensitive",
+  literal: "Fixed string, not regex",
+  context: "Lines around each match",
+  grepLimit: "Max matches (default 100)",
+  globLimit: "Max results (default 1000)",
+  name: "Exact project name",
+  ssh: "ssh command or target, e.g. me@host or a config alias",
+  cwd: "Remote directory (~ ok), for add, edit, chdir",
+  note: "One-line note; empty clears",
+  guard: "readonly or confirm; empty clears",
+  local: "Local checkout path for git comparison; empty clears",
+  forwards: "Space-separated LOCAL_PORT:REMOTE_HOST:REMOTE_PORT",
+  from: "copy source: local:<path> or <project>:<path>",
+  to: "copy destination file, same form",
+  overwrite: "copy: replace an existing destination"
+};
+
+// ssh-remote-core/dist/operations.js
+import { createReadStream as createReadStream2, statSync as statSync2 } from "node:fs";
 import { homedir as homedir4 } from "node:os";
 import { join as join8, posix as posix6, resolve as resolve2 } from "node:path";
 
@@ -27438,9 +27417,9 @@ var GrepCollector = class {
   push(filePath, lineNumber, lineText, isMatch) {
     this.lastFile = filePath;
     const relativePath = this.formatPath(filePath);
-    const { text: text2, wasTruncated } = truncateLine(lineText.replace(/\r?\n?$/, ""), GREP_MAX_LINE_LENGTH2);
+    const { text: text3, wasTruncated } = truncateLine(lineText.replace(/\r?\n?$/, ""), GREP_MAX_LINE_LENGTH2);
     if (wasTruncated) this.linesTruncated = true;
-    const line = isMatch ? `${relativePath}:${lineNumber}: ${text2}` : `${relativePath}-${lineNumber}- ${text2}`;
+    const line = isMatch ? `${relativePath}:${lineNumber}: ${text3}` : `${relativePath}-${lineNumber}- ${text3}`;
     if (this.outputBytes - 1 <= DEFAULT_MAX_BYTES) this.outputLines.push(line);
     this.outputBytes += Buffer.byteLength(line, "utf-8") + 1;
     this.outputLineCount++;
@@ -27504,7 +27483,7 @@ var GrepCollector = class {
     const truncation = truncateHead(this.outputLines.join("\n"), { maxLines: Number.MAX_SAFE_INTEGER });
     truncation.totalLines = this.outputLineCount;
     truncation.totalBytes = this.outputBytes - 1;
-    let text2 = truncation.content;
+    let text3 = truncation.content;
     const details = {};
     const notices = [];
     if (this.matchLimitReached) {
@@ -27519,10 +27498,10 @@ var GrepCollector = class {
       notices.push(`Some lines truncated to ${GREP_MAX_LINE_LENGTH2} chars. Use read tool to see full lines`);
       details.linesTruncated = true;
     }
-    if (notices.length) text2 += `
+    if (notices.length) text3 += `
 
 [${notices.join(". ")}]`;
-    return { text: text2, details: Object.keys(details).length ? details : void 0 };
+    return { text: text3, details: Object.keys(details).length ? details : void 0 };
   }
 };
 function globEscape(value) {
@@ -27562,23 +27541,7 @@ function parseFindOutput(output, dir) {
   return results;
 }
 
-// plugin/src/format.ts
-var NO_PROJECTS_HINT = "No remote projects are saved. Ask the user for name, ssh command and directory, or let them run: ssh-remote add NAME SSH CWD";
-function formatSavedList(projects, stateOf, empty = NO_PROJECTS_HINT) {
-  const names = Object.keys(projects);
-  if (!names.length) return empty;
-  return names.map((name) => {
-    const project = projects[name];
-    const session2 = stateOf(name);
-    const state = session2 ? session2.connected ? "connected" : "disconnected" : "saved";
-    const line = `${name} | ${project.ssh} | ${session2?.cwd ?? project.cwd} | ${state} | ${project.note ?? ""}`.replace(/ \| $/, "");
-    const extra = [project.guard ? `guard: ${project.guard}` : "", project.local ? `local: ${project.local}` : ""].filter(Boolean);
-    return extra.length ? `${line}
-  ${extra.join("; ")}` : line;
-  }).join("\n");
-}
-
-// plugin/src/tools.ts
+// ssh-remote-core/dist/operations.js
 var IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/gif", "image/webp"];
 var MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 var MAX_EDIT_BYTES = 10 * 1024 * 1024;
@@ -27593,119 +27556,7 @@ var prependText = (result, line, separator = "\n") => {
   if (first?.type === "text") return { ...result, content: [{ type: "text", text: `${line}${separator}${first.text}` }, ...result.content.slice(1)] };
   return { ...result, content: [{ type: "text", text: line }, ...result.content] };
 };
-var prop = (type, description, extra = {}) => ({ type, ...description ? { description } : {}, ...extra });
-var ALWAYS_LOAD = { "anthropic/alwaysLoad": true };
-function toolList(limits) {
-  const d = toolDescriptions(limits);
-  const project = prop("string", PARAM.project);
-  const filePath = prop("string", PARAM.file_path);
-  return [
-    {
-      name: "remote",
-      description: d.remote,
-      _meta: ALWAYS_LOAD,
-      inputSchema: {
-        type: "object",
-        required: ["action"],
-        properties: {
-          action: { type: "string", enum: [...REMOTE_ACTIONS] },
-          name: prop("string", PARAM.name),
-          ssh: prop("string", PARAM.ssh),
-          cwd: prop("string", PARAM.cwd),
-          note: prop("string", PARAM.note),
-          guard: prop("string", PARAM.guard),
-          local: prop("string", PARAM.local),
-          forwards: prop("string", PARAM.forwards),
-          from: prop("string", PARAM.from),
-          to: prop("string", PARAM.to),
-          overwrite: prop("boolean", PARAM.overwrite)
-        }
-      }
-    },
-    {
-      name: "bash",
-      description: d.bash,
-      _meta: ALWAYS_LOAD,
-      annotations: { destructiveHint: true },
-      inputSchema: { type: "object", required: ["project", "command"], properties: { project, command: prop("string"), timeout: prop("number", PARAM.timeout), stdin_file: prop("string", PARAM.stdin_file) } }
-    },
-    {
-      name: "read",
-      description: d.read,
-      _meta: ALWAYS_LOAD,
-      annotations: { readOnlyHint: true, idempotentHint: true },
-      inputSchema: {
-        type: "object",
-        required: ["project", "file_path"],
-        properties: { project, file_path: filePath, offset: prop("integer", PARAM.offset, { minimum: 1 }), limit: prop("integer", PARAM.limit, { minimum: 1 }) }
-      }
-    },
-    {
-      name: "edit",
-      description: d.edit,
-      _meta: ALWAYS_LOAD,
-      annotations: { destructiveHint: true },
-      inputSchema: {
-        type: "object",
-        required: ["project", "file_path", "old_string", "new_string"],
-        properties: { project, file_path: filePath, old_string: prop("string", PARAM.old_string), new_string: prop("string", PARAM.new_string), replace_all: prop("boolean", PARAM.replace_all, { default: false }) }
-      }
-    },
-    {
-      name: "write",
-      description: d.write,
-      annotations: { destructiveHint: true },
-      inputSchema: { type: "object", required: ["project", "file_path", "content"], properties: { project, file_path: filePath, content: prop("string") } }
-    },
-    {
-      name: "grep",
-      description: d.grep,
-      annotations: { readOnlyHint: true, idempotentHint: true },
-      inputSchema: {
-        type: "object",
-        required: ["project", "pattern"],
-        properties: {
-          project,
-          pattern: prop("string", PARAM.pattern),
-          path: prop("string", PARAM.path),
-          glob: prop("string", PARAM.glob),
-          ignore_case: prop("boolean", PARAM.ignore_case),
-          literal: prop("boolean", PARAM.literal),
-          context: prop("integer", PARAM.context, { minimum: 0 }),
-          limit: prop("integer", PARAM.grepLimit, { minimum: 1 })
-        }
-      }
-    },
-    {
-      name: "glob",
-      description: d.glob,
-      annotations: { readOnlyHint: true, idempotentHint: true },
-      inputSchema: {
-        type: "object",
-        required: ["project", "pattern"],
-        properties: { project, pattern: prop("string", PARAM.globPattern), path: prop("string", PARAM.path), limit: prop("integer", PARAM.globLimit, { minimum: 1 }) }
-      }
-    }
-  ];
-}
-var reqString = (args, name) => {
-  const value = args[name];
-  if (typeof value !== "string") throw new Error(`Invalid argument: ${name} must be a string.`);
-  return value;
-};
-var optString = (args, name) => args[name] === void 0 ? void 0 : reqString(args, name);
-var optBool = (args, name) => {
-  if (args[name] === void 0) return void 0;
-  if (typeof args[name] !== "boolean") throw new Error(`Invalid argument: ${name} must be a boolean.`);
-  return args[name];
-};
-var optInt = (args, name, min) => {
-  const value = args[name];
-  if (value === void 0) return void 0;
-  if (typeof value !== "number" || !Number.isInteger(value) || value < min) throw new Error(`Invalid argument: ${name} must be an integer >= ${min}.`);
-  return value;
-};
-var fileLimits = (session2) => configuredOutputLimits(session2.catalog());
+var fileLimits = (session) => configuredOutputLimits(session.catalog());
 var readScript = (path, start, end, transferBytes) => `p=${quote(path)}
 if [ ! -e "$p" ]; then echo @@missing; exit 0; fi
 if [ -d "$p" ]; then echo @@dir; exit 0; fi
@@ -27715,36 +27566,8 @@ echo "@@mime $m"
 case "$m" in
   text/*|*/json|*/ld+json|*/xml|*/javascript|*/x-sh|*/x-shellscript|*/x-empty|unknown) sed -n '${start},${end}p' "$p" | head -c ${transferBytes} ;;
 esac`;
-async function read(session2, args, signal) {
-  const rt = await session2.ensureProject(args.project, signal);
-  const filePath = reqString(args, "file_path");
-  const offset = optInt(args, "offset", 1);
-  const limit = optInt(args, "limit", 1);
-  const path = await session2.remotePath(rt, filePath);
-  const limits = fileLimits(session2);
-  const start = offset ?? 1;
-  const requested = Math.min(limit ?? limits.readMaxLines, limits.readMaxLines);
-  const transferBytes = Math.min(DEFAULT_MAX_BYTES, limits.readMaxBytes + OUTPUT_FOOTER_RESERVE_BYTES + 4096);
-  const output = (await untilAborted(session2.withReconnect(rt, (client) => execRemote(client, readScript(path, start, start + requested, transferBytes), false, DEFAULT_REMOTE_TIMEOUT_SECONDS), signal), signal)).toString("utf8");
-  const marker = /(?:^|\n)@@(missing|dir|mime ([^\n]*))(?:\n|$)/.exec(output);
-  if (!marker) throw new Error(`Could not read ${path}: unexpected output from the remote.`);
-  if (marker[1] === "missing") throw new Error(`File does not exist: ${path}`);
-  if (marker[1] === "dir") throw new Error(`${path} is a directory; use bash ls or glob.`);
-  const mime = marker[2];
-  if (IMAGE_MIME_TYPES.includes(mime)) return readImage(session2, rt, path, mime, signal);
-  if (!/^text\/|\/(?:json|ld\+json|xml|javascript|x-sh|x-shellscript|x-empty)$/.test(mime) && mime !== "unknown") throw new Error(`Refusing to read binary file (${mime}): ${path}`);
-  const body = output.slice(marker.index + marker[0].length);
-  if (!body.length) {
-    if (start > 1) throw new Error(`Offset ${start} is beyond the end of ${path}`);
-    return text("(empty file)");
-  }
-  const lines = body.replace(/\n$/, "").split("\n");
-  const numbered = lines.map((line, index) => `${String(start + index).padStart(6)}	${line.length > MAX_LINE_CHARS ? `${line.slice(0, MAX_LINE_CHARS)}\u2026 [line truncated]` : line}`).join("\n");
-  const limited = limitRemoteToolResult({ content: [{ type: "text", text: numbered }] }, "read", limits, void 0, start, requested);
-  return { content: limited.content };
-}
-async function readImage(session2, rt, path, mimeType, signal) {
-  const data = await untilAborted(session2.withReconnect(rt, (client) => withSftp(client, async (sftp) => {
+async function readImage(session, rt, path, mimeType, signal) {
+  const data = await untilAborted(session.withReconnect(rt, (client) => withSftp(client, async (sftp) => {
     const attrs = await sftpStat(sftp, path);
     if (Number(attrs.size) > MAX_IMAGE_BYTES) return void 0;
     return sftpCall((done) => sftp.readFile(path, done));
@@ -27752,21 +27575,41 @@ async function readImage(session2, rt, path, mimeType, signal) {
   if (!data) throw new Error(`Refusing to read image over ${MAX_IMAGE_BYTES / 1024 / 1024} MB: ${path}`);
   return { content: [{ type: "image", data: data.toString("base64"), mimeType }] };
 }
-async function write(session2, args, signal) {
-  const rt = await session2.ensureProject(args.project, signal);
-  const filePath = reqString(args, "file_path");
-  const content = reqString(args, "content");
-  await session2.enforceGuard("write", rt, { path: filePath, content }, signal);
-  const path = await session2.remotePath(rt, filePath);
-  const put = () => session2.withReconnect(rt, (client) => withSftp(client, (sftp) => writeRemoteFileAtomic(client, sftp, path, content)), signal);
+async function remoteRead(session, rt, params, signal) {
+  const path = await session.remotePath(rt, params.filePath);
+  const limits = fileLimits(session);
+  const start = params.offset ?? 1;
+  const requested = Math.min(params.limit ?? limits.readMaxLines, limits.readMaxLines);
+  const transferBytes = Math.min(DEFAULT_MAX_BYTES, limits.readMaxBytes + OUTPUT_FOOTER_RESERVE_BYTES + 4096);
+  const output = (await untilAborted(session.withReconnect(rt, (client) => execRemote(client, readScript(path, start, start + requested, transferBytes), false, DEFAULT_REMOTE_TIMEOUT_SECONDS), signal), signal)).toString("utf8");
+  const marker = /(?:^|\n)@@(missing|dir|mime ([^\n]*))(?:\n|$)/.exec(output);
+  if (!marker) throw new Error(`Could not read ${path}: unexpected output from the remote.`);
+  if (marker[1] === "missing") throw new Error(`File does not exist: ${path}`);
+  if (marker[1] === "dir") throw new Error(`${path} is a directory; use bash ls or glob.`);
+  const mime = marker[2];
+  if (IMAGE_MIME_TYPES.includes(mime)) return readImage(session, rt, path, mime, signal);
+  if (!/^text\/|\/(?:json|ld\+json|xml|javascript|x-sh|x-shellscript|x-empty)$/.test(mime) && mime !== "unknown") throw new Error(`Refusing to read binary file (${mime}): ${path}`);
+  const body = output.slice(marker.index + marker[0].length);
+  if (!body.length) {
+    if (start > 1) throw new Error(`Offset ${start} is beyond the end of ${path}`);
+    return text("(empty file)");
+  }
+  const textBody = params.numbered === false ? body : body.replace(/\n$/, "").split("\n").map((line, index) => `${String(start + index).padStart(6)}	${line.length > MAX_LINE_CHARS ? `${line.slice(0, MAX_LINE_CHARS)}\u2026 [line truncated]` : line}`).join("\n");
+  const limited = limitRemoteToolResult({ content: [{ type: "text", text: textBody }] }, "read", limits, params.turnBudget, start, requested);
+  return { content: limited.content };
+}
+async function remoteWrite(session, rt, params, signal) {
+  if (params.guarded !== false) await session.enforceGuard("write", rt, { path: params.filePath, content: params.content }, signal);
+  const path = await session.remotePath(rt, params.filePath);
+  const put = () => session.withReconnect(rt, (client) => withSftp(client, (sftp) => writeRemoteFileAtomic(client, sftp, path, params.content)), signal);
   try {
     await put();
   } catch (error2) {
     if (error2.code !== 2) throw error2;
-    await session2.withReconnect(rt, (client) => execRemote(client, `mkdir -p -- ${quote(posix6.dirname(path))}`), signal);
+    await session.withReconnect(rt, (client) => execRemote(client, `mkdir -p -- ${quote(posix6.dirname(path))}`), signal);
     await put();
   }
-  return text(`Wrote ${Buffer.byteLength(content, "utf8")} bytes to ${path}`);
+  return text(`Wrote ${Buffer.byteLength(params.content, "utf8")} bytes to ${path}`);
 }
 var countOccurrences = (haystack, needle) => {
   let count = 0;
@@ -27775,17 +27618,12 @@ var countOccurrences = (haystack, needle) => {
 };
 var toCrlf = (value) => value.replace(/\r?\n/g, "\r\n");
 var cut = (value) => value.slice(0, 200);
-async function edit(session2, args, signal) {
-  const rt = await session2.ensureProject(args.project, signal);
-  const filePath = reqString(args, "file_path");
-  const oldString = reqString(args, "old_string");
-  const newString = reqString(args, "new_string");
-  const replaceAll = optBool(args, "replace_all") === true;
-  if (oldString === newString) throw new Error("No changes to make: old_string and new_string are exactly the same.");
-  if (!oldString) throw new Error("old_string must not be empty; use write to create or replace a whole file.");
-  await session2.enforceGuard("edit", rt, { path: filePath, edits: [{ oldText: oldString, newText: newString }] }, signal);
-  const path = await session2.remotePath(rt, filePath);
-  const outcome = await session2.withReconnect(rt, (client) => withSftp(client, async (sftp) => {
+async function remoteEdit(session, rt, params, signal) {
+  if (params.oldString === params.newString) throw new Error("No changes to make: old_string and new_string are exactly the same.");
+  if (!params.oldString) throw new Error("old_string must not be empty; use write to create or replace a whole file.");
+  if (params.guarded !== false) await session.enforceGuard("edit", rt, { path: params.filePath, edits: [{ oldText: params.oldString, newText: params.newString }] }, signal);
+  const path = await session.remotePath(rt, params.filePath);
+  const outcome = await session.withReconnect(rt, (client) => withSftp(client, async (sftp) => {
     let attrs;
     try {
       attrs = await sftpStat(sftp, path);
@@ -27798,8 +27636,8 @@ async function edit(session2, args, signal) {
     const bytes = await sftpCall((done) => sftp.readFile(path, done));
     const content = bytes.toString("utf8");
     if (!Buffer.from(content, "utf8").equals(bytes)) return { error: `${path} is not UTF-8 text` };
-    let from = oldString;
-    let to = newString;
+    let from = params.oldString;
+    let to = params.newString;
     let count = countOccurrences(content, from);
     if (count === 0 && content.includes("\r\n") && from.includes("\n") && !from.includes("\r\n")) {
       from = toCrlf(from);
@@ -27807,10 +27645,10 @@ async function edit(session2, args, signal) {
       count = countOccurrences(content, from);
     }
     if (count === 0) return { error: `String to replace not found in file.
-String: ${cut(oldString)}` };
-    if (count > 1 && !replaceAll) {
+String: ${cut(params.oldString)}` };
+    if (count > 1 && !params.replaceAll) {
       return { error: `Found ${count} matches of the string to replace, but replace_all is false. To replace all occurrences, set replace_all to true. To replace only one occurrence, please provide more context to uniquely identify the instance.
-String: ${cut(oldString)}` };
+String: ${cut(params.oldString)}` };
     }
     await writeRemoteFileAtomic(client, sftp, path, content.split(from).join(to));
     return { replaced: count };
@@ -27818,12 +27656,12 @@ String: ${cut(oldString)}` };
   if ("error" in outcome) throw new Error(outcome.error);
   return text(`The file ${path} has been updated (${outcome.replaced} ${outcome.replaced === 1 ? "replacement" : "replacements"}).`);
 }
-function checkStdinFile(session2, value) {
+function checkStdinFile(localCwd, value) {
   const home = (path2) => path2 === "~" || path2.startsWith("~/") ? join8(homedir4(), path2.slice(1)) : path2;
-  const path = resolve2(session2.localCwd, home(value));
+  const path = resolve2(localCwd, home(value));
   let stat2;
   try {
-    stat2 = statSync3(path);
+    stat2 = statSync2(path);
   } catch (error2) {
     if (error2.code === "ENOENT" || error2.code === "ENOTDIR") throw new Error(`stdin_file not found: ${path}`);
     throw new Error(`stdin_file could not be read: ${path} (${error2.message})`);
@@ -27853,33 +27691,16 @@ function streamStdin(stream, path, signal) {
   signal?.addEventListener("abort", stop, { once: true });
   source.pipe(stream);
 }
-async function bash(session2, args, signal) {
-  const rt = await session2.ensureProject(args.project, signal);
-  const command = reqString(args, "command");
-  const requested = args.timeout === void 0 ? DEFAULT_BASH_TIMEOUT_MS : args.timeout;
-  if (typeof requested !== "number" || !(requested > 0)) throw new Error("Invalid argument: timeout must be a number of milliseconds greater than 0.");
-  const clamped = requested > MAX_BASH_TIMEOUT_MS;
-  const timeout = clamped ? MAX_BASH_TIMEOUT_MS : requested;
-  const stdinValue = optString(args, "stdin_file");
-  const stdin = stdinValue?.trim() ? checkStdinFile(session2, stdinValue.trim()) : void 0;
-  try {
-    const result = await runBash(session2, rt, command, timeout, stdin, signal);
-    return clamped ? prependText(result, `[timeout clamped to ${MAX_BASH_TIMEOUT_MS} ms]`) : result;
-  } catch (error2) {
-    if (!clamped || signal?.aborted) throw error2;
-    return prependText(fail(error2 instanceof Error ? error2.message : String(error2)), `[timeout clamped to ${MAX_BASH_TIMEOUT_MS} ms]`);
-  }
-}
-async function runBash(session2, rt, command, timeout, stdin, signal) {
-  await session2.enforceGuard("bash", rt, { command, ...stdin ? { stdin: `${stdin.path} (${formatSize(stdin.size)})` } : {} }, signal);
+async function runBash(session, rt, command, timeout, stdin, guarded, signal) {
+  if (guarded) await session.enforceGuard("bash", rt, { command, ...stdin ? { stdin: `${stdin.path} (${formatSize(stdin.size)})` } : {} }, signal);
   const seconds = Math.ceil(timeout / 1e3);
-  const limits = fileLimits(session2);
+  const limits = fileLimits(session);
   const output = new RemoteExecAccumulator(limits.execMaxLines, limits.execMaxBytes);
   let result;
   try {
     const base = remoteCommandLine(command, seconds, rt.cwd, { mergeStderr: true });
     const line = stdin ? base : `${base} </dev/null`;
-    const stream = await session2.withReconnect(rt, (client) => openAbortableExec(client, line, signal), signal);
+    const stream = await session.withReconnect(rt, (client) => openAbortableExec(client, line, signal), signal);
     const finished = runExecChannel(stream, seconds, (chunk) => output.append(chunk), (chunk) => output.append(chunk), signal);
     if (stdin) streamStdin(stream, stdin.path, signal);
     result = await finished;
@@ -27902,10 +27723,24 @@ ${done.text}` : ""}`);
 ` : ""}Exit code ${code ?? "unknown (killed by a signal)"}`);
   return text(done.text);
 }
-async function captureScript(session2, rt, script, cwd, signal) {
+async function remoteBash(session, rt, params, signal) {
+  const requested = params.timeoutMs === void 0 ? DEFAULT_BASH_TIMEOUT_MS : params.timeoutMs;
+  if (typeof requested !== "number" || !(requested > 0)) throw new Error("Invalid argument: timeout must be a number of milliseconds greater than 0.");
+  const clamped = requested > MAX_BASH_TIMEOUT_MS;
+  const timeout = clamped ? MAX_BASH_TIMEOUT_MS : requested;
+  const stdin = params.stdinFile?.trim() ? checkStdinFile(session.localCwd(), params.stdinFile.trim()) : void 0;
+  try {
+    const result = await runBash(session, rt, params.command, timeout, stdin, params.guarded !== false, signal);
+    return clamped ? prependText(result, `[timeout clamped to ${MAX_BASH_TIMEOUT_MS} ms]`) : result;
+  } catch (error2) {
+    if (!clamped || signal?.aborted) throw error2;
+    return prependText(fail(error2 instanceof Error ? error2.message : String(error2)), `[timeout clamped to ${MAX_BASH_TIMEOUT_MS} ms]`);
+  }
+}
+async function captureScript(session, rt, script, cwd, signal) {
   const stdout = [];
   const stderr = [];
-  const { code, timedOut } = await session2.withReconnect(rt, async (client) => {
+  const { code, timedOut } = await session.withReconnect(rt, async (client) => {
     stdout.length = 0;
     stderr.length = 0;
     const stream = await openAbortableExec(client, remoteCommandLine(script, REMOTE_SEARCH_TIMEOUT_SECONDS, cwd), signal);
@@ -27916,23 +27751,12 @@ async function captureScript(session2, rt, script, cwd, signal) {
   if (code !== 0 && !output.trim()) throw new Error(Buffer.concat(stderr).toString().trim() || `Remote search exited with code ${code}`);
   return output;
 }
-async function grep(session2, args, signal) {
-  const rt = await session2.ensureProject(args.project, signal);
-  const pattern = reqString(args, "pattern");
-  if (!pattern) throw new Error("Invalid argument: pattern must not be empty.");
-  const params = {
-    pattern,
-    path: optString(args, "path"),
-    glob: optString(args, "glob"),
-    ignoreCase: optBool(args, "ignore_case"),
-    literal: optBool(args, "literal"),
-    context: optInt(args, "context", 0),
-    limit: optInt(args, "limit", 1)
-  };
-  const searchPath = await session2.remotePath(rt, params.path || ".");
+async function remoteGrep(session, rt, params, signal) {
+  if (!params.pattern) throw new Error("Invalid argument: pattern must not be empty.");
+  const searchPath = await session.remotePath(rt, params.path || ".");
   let isDirectory;
   try {
-    isDirectory = isDirectoryMode((await session2.withReconnect(rt, (client) => withSftp(client, (sftp) => sftpStat(sftp, searchPath)), signal)).mode);
+    isDirectory = isDirectoryMode((await session.withReconnect(rt, (client) => withSftp(client, (sftp) => sftpStat(sftp, searchPath)), signal)).mode);
   } catch (error2) {
     if (error2.code === 2) throw new Error(`Path not found: ${searchPath}`);
     throw error2;
@@ -27943,7 +27767,7 @@ async function grep(session2, args, signal) {
   let collector;
   let stderr = "";
   let stoppedEarly = false;
-  const { code, timedOut } = await session2.withReconnect(rt, async (client) => {
+  const { code, timedOut } = await session.withReconnect(rt, async (client) => {
     collector = new GrepCollector(limit, context, isDirectory);
     stderr = "";
     stoppedEarly = false;
@@ -27981,22 +27805,194 @@ async function grep(session2, args, signal) {
   }, signal);
   if (timedOut || code === 124 || code === 137) throw new Error(`Remote search timed out after ${REMOTE_SEARCH_TIMEOUT_SECONDS} seconds`);
   if (code !== 0 && code !== 1 && !(code === 2 && collector.matchCount > 0)) throw new Error(stderr.trim() || `Remote search exited with code ${code}`);
-  const limited = limitRemoteToolResult({ content: [{ type: "text", text: collector.finish().text }] }, "search", fileLimits(session2), void 0);
+  const limited = limitRemoteToolResult({ content: [{ type: "text", text: collector.finish().text }] }, "search", fileLimits(session), params.turnBudget);
   return { content: limited.content };
 }
-async function glob(session2, args, signal) {
-  const rt = await session2.ensureProject(args.project, signal);
-  const pattern = reqString(args, "pattern");
-  if (!pattern) throw new Error("Invalid argument: pattern must not be empty.");
-  const limit = optInt(args, "limit", 1) ?? FIND_DEFAULT_LIMIT;
-  const dir = await session2.remotePath(rt, optString(args, "path") || ".");
-  const results = parseFindOutput(await captureScript(session2, rt, buildFindScript(pattern, dir, limit), dir, signal), dir).sort();
+async function remoteGlob(session, rt, params, signal) {
+  if (!params.pattern) throw new Error("Invalid argument: pattern must not be empty.");
+  const limit = params.limit ?? FIND_DEFAULT_LIMIT;
+  const dir = await session.remotePath(rt, params.path || ".");
+  const results = parseFindOutput(await captureScript(session, rt, buildFindScript(params.pattern, dir, limit), dir, signal), dir).sort();
   const body = results.length ? results.join("\n") + (results.length >= limit ? `
 [Stopped at ${limit} results; narrow the pattern or raise limit.]` : "") : "No files found";
-  const limited = limitRemoteToolResult({ content: [{ type: "text", text: body }] }, "search", fileLimits(session2), void 0);
+  const limited = limitRemoteToolResult({ content: [{ type: "text", text: body }] }, "search", fileLimits(session), params.turnBudget);
   return { content: limited.content };
 }
-async function remote(session2, args, signal) {
+
+// ssh-remote-core/dist/mcp/tools.js
+var text2 = (value) => ({ content: [{ type: "text", text: value }] });
+var fail2 = (value) => ({ isError: true, content: [{ type: "text", text: value }] });
+var prop = (type, description, extra = {}) => ({ type, ...description ? { description } : {}, ...extra });
+function toolList(limits, options) {
+  const d = toolDescriptions(limits, options.hostText);
+  const project = prop("string", PARAM.project);
+  const filePath = prop("string", PARAM.file_path);
+  const withMeta = (name) => {
+    const meta2 = options.toolMeta?.(name);
+    return meta2 ? { _meta: meta2 } : {};
+  };
+  return [
+    {
+      name: "remote",
+      description: d.remote,
+      ...withMeta("remote"),
+      inputSchema: {
+        type: "object",
+        required: ["action"],
+        properties: {
+          action: { type: "string", enum: [...REMOTE_ACTIONS] },
+          name: prop("string", PARAM.name),
+          ssh: prop("string", PARAM.ssh),
+          cwd: prop("string", PARAM.cwd),
+          note: prop("string", PARAM.note),
+          guard: prop("string", PARAM.guard),
+          local: prop("string", PARAM.local),
+          forwards: prop("string", PARAM.forwards),
+          from: prop("string", PARAM.from),
+          to: prop("string", PARAM.to),
+          overwrite: prop("boolean", PARAM.overwrite)
+        }
+      }
+    },
+    {
+      name: "bash",
+      description: d.bash,
+      ...withMeta("bash"),
+      annotations: { destructiveHint: true },
+      inputSchema: { type: "object", required: ["project", "command"], properties: { project, command: prop("string"), timeout: prop("number", PARAM.timeout), stdin_file: prop("string", PARAM.stdin_file) } }
+    },
+    {
+      name: "read",
+      description: d.read,
+      ...withMeta("read"),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        type: "object",
+        required: ["project", "file_path"],
+        properties: { project, file_path: filePath, offset: prop("integer", PARAM.offset, { minimum: 1 }), limit: prop("integer", PARAM.limit, { minimum: 1 }) }
+      }
+    },
+    {
+      name: "edit",
+      description: d.edit,
+      ...withMeta("edit"),
+      annotations: { destructiveHint: true },
+      inputSchema: {
+        type: "object",
+        required: ["project", "file_path", "old_string", "new_string"],
+        properties: { project, file_path: filePath, old_string: prop("string", PARAM.old_string), new_string: prop("string", PARAM.new_string), replace_all: prop("boolean", PARAM.replace_all, { default: false }) }
+      }
+    },
+    {
+      name: "write",
+      description: d.write,
+      ...withMeta("write"),
+      annotations: { destructiveHint: true },
+      inputSchema: { type: "object", required: ["project", "file_path", "content"], properties: { project, file_path: filePath, content: prop("string") } }
+    },
+    {
+      name: "grep",
+      description: d.grep,
+      ...withMeta("grep"),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        type: "object",
+        required: ["project", "pattern"],
+        properties: {
+          project,
+          pattern: prop("string", PARAM.pattern),
+          path: prop("string", PARAM.path),
+          glob: prop("string", PARAM.glob),
+          ignore_case: prop("boolean", PARAM.ignore_case),
+          literal: prop("boolean", PARAM.literal),
+          context: prop("integer", PARAM.context, { minimum: 0 }),
+          limit: prop("integer", PARAM.grepLimit, { minimum: 1 })
+        }
+      }
+    },
+    {
+      name: "glob",
+      description: d.glob,
+      ...withMeta("glob"),
+      annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true },
+      inputSchema: {
+        type: "object",
+        required: ["project", "pattern"],
+        properties: { project, pattern: prop("string", PARAM.globPattern), path: prop("string", PARAM.path), limit: prop("integer", PARAM.globLimit, { minimum: 1 }) }
+      }
+    }
+  ];
+}
+var reqString = (args, name) => {
+  const value = args[name];
+  if (typeof value !== "string") throw new Error(`Invalid argument: ${name} must be a string.`);
+  return value;
+};
+var optString = (args, name) => args[name] === void 0 ? void 0 : reqString(args, name);
+var optBool = (args, name) => {
+  if (args[name] === void 0) return void 0;
+  if (typeof args[name] !== "boolean") throw new Error(`Invalid argument: ${name} must be a boolean.`);
+  return args[name];
+};
+var optInt = (args, name, min) => {
+  const value = args[name];
+  if (value === void 0) return void 0;
+  if (typeof value !== "number" || !Number.isInteger(value) || value < min) throw new Error(`Invalid argument: ${name} must be an integer >= ${min}.`);
+  return value;
+};
+async function read(session, args, signal) {
+  const rt = await session.ensureProject(args.project, signal);
+  const filePath = reqString(args, "file_path");
+  const offset = optInt(args, "offset", 1);
+  const limit = optInt(args, "limit", 1);
+  return remoteRead(session, rt, { filePath, offset, limit }, signal);
+}
+async function write(session, args, signal) {
+  const rt = await session.ensureProject(args.project, signal);
+  const filePath = reqString(args, "file_path");
+  const content = reqString(args, "content");
+  return remoteWrite(session, rt, { filePath, content }, signal);
+}
+async function edit(session, args, signal) {
+  const rt = await session.ensureProject(args.project, signal);
+  const filePath = reqString(args, "file_path");
+  const oldString = reqString(args, "old_string");
+  const newString = reqString(args, "new_string");
+  const replaceAll = optBool(args, "replace_all") === true;
+  return remoteEdit(session, rt, { filePath, oldString, newString, replaceAll }, signal);
+}
+async function bash(session, args, signal) {
+  const rt = await session.ensureProject(args.project, signal);
+  const command = reqString(args, "command");
+  const timeoutMs = args.timeout === void 0 ? void 0 : args.timeout;
+  const stdinFile = optString(args, "stdin_file");
+  return remoteBash(session, rt, { command, timeoutMs, stdinFile }, signal);
+}
+async function grep(session, args, signal) {
+  const rt = await session.ensureProject(args.project, signal);
+  const pattern = reqString(args, "pattern");
+  if (!pattern) throw new Error("Invalid argument: pattern must not be empty.");
+  return remoteGrep(session, rt, {
+    pattern,
+    path: optString(args, "path"),
+    glob: optString(args, "glob"),
+    ignoreCase: optBool(args, "ignore_case"),
+    literal: optBool(args, "literal"),
+    context: optInt(args, "context", 0),
+    limit: optInt(args, "limit", 1)
+  }, signal);
+}
+async function glob(session, args, signal) {
+  const rt = await session.ensureProject(args.project, signal);
+  const pattern = reqString(args, "pattern");
+  if (!pattern) throw new Error("Invalid argument: pattern must not be empty.");
+  return remoteGlob(session, rt, {
+    pattern,
+    path: optString(args, "path"),
+    limit: optInt(args, "limit", 1)
+  }, signal);
+}
+async function remote(session, args, hostText, signal) {
   const action = args.action;
   if (typeof action !== "string" || !REMOTE_ACTIONS.includes(action)) throw new Error(`Invalid argument: action must be one of ${REMOTE_ACTIONS.join(", ")}.`);
   const name = optString(args, "name") ?? "";
@@ -28008,112 +28004,120 @@ async function remote(session2, args, signal) {
     local: optString(args, "local"),
     forwards: optString(args, "forwards")
   };
-  const catalog2 = session2.catalog();
+  const catalog = session.catalog();
   const need = (what) => {
     if (!name) throw new Error(`${action} requires ${what}`);
     return name;
   };
   switch (action) {
     case "list":
-      return text(formatSavedList(catalog2.projects, (saved) => session2.findSession(saved)));
+      return text2(formatSavedList(catalog.projects, (saved) => session.findSession(saved)));
     case "status":
-      return text(await session2.statusText(signal));
+      return text2(await session.statusText(signal));
     case "connect": {
       need("name");
-      return text(await session2.connect(name, signal));
+      return text2(await session.connect(name, signal));
     }
     case "disconnect":
-      await session2.disconnect(need("name"));
-      return text(`Disconnected ${name}.`);
+      await session.disconnect(need("name"));
+      return text2(`Disconnected ${name}.`);
     case "forget":
-      await session2.disconnect(need("name"), true);
-      return text(`Disconnected ${name} and ended its shared login.`);
+      await session.disconnect(need("name"), true);
+      return text2(`Disconnected ${name} and ended its shared login.`);
     case "chdir": {
       need("name");
       if (!fields.cwd) throw new Error("cwd is required for chdir");
-      const rt = await session2.ensureProject(name, signal);
-      const before = session2.cachedInstructions(rt);
-      const resolved2 = await session2.chdir(rt, fields.cwd);
-      const after = session2.cachedInstructions(rt);
+      const rt = await session.ensureProject(name, signal);
+      const before = session.cachedInstructions(rt);
+      const resolved2 = await session.chdir(rt, fields.cwd);
+      const after = session.cachedInstructions(rt);
       let extra = "";
       if (rt.contextError) extra = `Project instructions for ${rt.name} could not be refreshed for ${resolved2}: ${rt.contextError}`;
       else if (!sameInstructionPaths(before, after)) {
         extra = after.length ? formatSwitchContext(rt.name, after, void 0) : `No project instructions found for ${resolved2}.`;
-        if (after.length) session2.markContextDelivered(rt);
+        if (after.length) session.markContextDelivered(rt);
       }
-      return text([chdirLine(rt.name, resolved2), extra].filter(Boolean).join("\n"));
+      return text2([chdirLine(rt.name, resolved2), extra].filter(Boolean).join("\n"));
     }
     case "memory": {
       need("name");
-      const project = catalog2.projects[name];
-      if (!project) throw new Error(unknownProjectMessage(catalog2, name));
-      const { path, entries } = session2.memoryReport(name, project.ssh);
-      return text(`Memory for ${name}: ${path}
+      const project = catalog.projects[name];
+      if (!project) throw new Error(unknownProjectMessage(catalog, name));
+      const { path, entries } = session.memoryReport(name, project.ssh);
+      return text2(`Memory for ${name}: ${path}
 ${formatMemoryEntries(entries)}
-Edit this local JSON file with Claude Code's Read/Edit tools: {"project":"${name}","entries":[{"id":"unique-id","content":"text"}]}. Keep valid JSON and unrelated entries; delete an entry only when the user explicitly asks.`);
+Edit this local JSON file with ${hostText.memoryEditTools}: {"project":"${name}","entries":[{"id":"unique-id","content":"text"}]}. Keep valid JSON and unrelated entries; delete an entry only when the user explicitly asks.`);
     }
     case "copy":
-      return text(await session2.copy(args.from, args.to, optBool(args, "overwrite") === true, signal));
+      return text2(await session.copy(args.from, args.to, optBool(args, "overwrite") === true, signal));
     case "forward":
       need("name");
-      return text(await session2.forward(await session2.ensureProject(name, signal), fields.forwards));
+      return text2(await session.forward(await session.ensureProject(name, signal), fields.forwards));
     case "unforward":
-      await session2.stopForwards(name || void 0);
-      return text(name ? `Closed port forwards for ${name}.` : "Closed all port forwards.");
+      await session.stopForwards(name || void 0);
+      return text2(name ? `Closed port forwards for ${name}.` : "Closed all port forwards.");
     case "add": {
       const added = validateProjectName(args.name);
-      if (catalog2.projects[added]) throw new Error(`Project "${added}" already exists; use action "edit" to change it`);
+      if (catalog.projects[added]) throw new Error(`Project "${added}" already exists; use action "edit" to change it`);
       if (!fields.ssh || !fields.cwd) throw new Error("add requires name, ssh, and cwd");
       const project = applyProjectFields(void 0, fields);
-      const probe = await session2.probeProject(added, project.ssh, project.cwd, signal, true);
-      if (probe.kind === "missing-dir") return fail(probeMessage("add", added, probe, ""));
-      catalog2.projects[added] = project;
-      saveCatalog(CONFIG_FILE, catalog2);
-      session2.persist();
-      if (probe.kind !== "ok") return text(probeMessage("add", added, probe, ""));
+      const probe = await session.probeProject(added, project.ssh, project.cwd, signal, true);
+      if (probe.kind === "missing-dir") return fail2(probeMessage("add", added, probe, ""));
+      catalog.projects[added] = project;
+      saveCatalog(session.configFile, catalog);
+      session.persist();
+      if (probe.kind !== "ok") return text2(probeMessage("add", added, probe, ""));
       try {
-        return text(await session2.connect(added, signal, { saved: true }));
+        return text2(await session.connect(added, signal, { saved: true }));
       } catch (error2) {
-        return text(`Saved ${added}, but connecting failed: ${error2.message}`);
+        return text2(`Saved ${added}, but connecting failed: ${error2.message}`);
       }
     }
     case "edit": {
-      const existing = catalog2.projects[name];
-      if (!existing) throw new Error(unknownProjectMessage(catalog2, name));
+      const existing = catalog.projects[name];
+      if (!existing) throw new Error(unknownProjectMessage(catalog, name));
       if (!Object.values(fields).some((value) => value !== void 0)) throw new Error("edit needs at least one of ssh, cwd, note, guard, local, forwards");
       const updated = applyProjectFields(existing, fields);
-      const connected = session2.findSession(name)?.connected === true;
+      const connected = session.findSession(name)?.connected === true;
       if (updated.ssh !== existing.ssh && connected) throw new Error(`Project ${name} is connected; disconnect it before changing ssh`);
       const summary = `Updated remote project ${name} (${updated.ssh}, ${updated.cwd}).`;
-      const probe = !connected && (updated.ssh !== existing.ssh || updated.cwd !== existing.cwd) ? await session2.probeProject(name, updated.ssh, updated.cwd, signal) : void 0;
-      if (probe?.kind === "missing-dir") return fail(probeMessage("edit", name, probe, summary));
-      catalog2.projects[name] = updated;
-      saveCatalog(CONFIG_FILE, catalog2);
-      session2.persist();
-      return text(probe && probe.kind !== "ok" ? probeMessage("edit", name, probe, summary) : summary);
+      const probe = !connected && (updated.ssh !== existing.ssh || updated.cwd !== existing.cwd) ? await session.probeProject(name, updated.ssh, updated.cwd, signal) : void 0;
+      if (probe?.kind === "missing-dir") return fail2(probeMessage("edit", name, probe, summary));
+      catalog.projects[name] = updated;
+      saveCatalog(session.configFile, catalog);
+      session.persist();
+      return text2(probe && probe.kind !== "ok" ? probeMessage("edit", name, probe, summary) : summary);
     }
     default: {
-      if (!catalog2.projects[need("name")]) throw new Error(unknownProjectMessage(catalog2, name));
-      await session2.remove(name);
-      delete catalog2.projects[name];
-      saveCatalog(CONFIG_FILE, catalog2);
-      return text(`Removed remote project ${name}; its memory file was kept.`);
+      if (!catalog.projects[need("name")]) throw new Error(unknownProjectMessage(catalog, name));
+      await session.remove(name);
+      delete catalog.projects[name];
+      saveCatalog(session.configFile, catalog);
+      return text2(`Removed remote project ${name}; its memory file was kept.`);
     }
   }
 }
-var HANDLERS = { remote, bash, read, edit, write, grep, glob };
-async function callTool(session2, name, args, signal) {
+var HANDLERS = {
+  remote,
+  bash: (session, args, _hostText, signal) => bash(session, args, signal),
+  read: (session, args, _hostText, signal) => read(session, args, signal),
+  edit: (session, args, _hostText, signal) => edit(session, args, signal),
+  write: (session, args, _hostText, signal) => write(session, args, signal),
+  grep: (session, args, _hostText, signal) => grep(session, args, signal),
+  glob: (session, args, _hostText, signal) => glob(session, args, signal)
+};
+async function callTool(session, name, args, hostText, signal) {
   const handler = Object.hasOwn(HANDLERS, name) ? HANDLERS[name] : void 0;
-  if (!handler) return fail(`Unknown tool: ${name}`);
-  if (args !== void 0 && (typeof args !== "object" || args === null || Array.isArray(args))) return fail("Invalid arguments: expected an object.");
+  if (!handler) return fail2(`Unknown tool: ${name}`);
+  if (args !== void 0 && (typeof args !== "object" || args === null || Array.isArray(args))) return fail2("Invalid arguments: expected an object.");
   let result;
   try {
-    result = await handler(session2, args ?? {}, signal);
+    result = await handler(session, args ?? {}, hostText, signal);
   } catch (error2) {
-    if (signal?.aborted) return fail("Aborted");
-    result = fail(error2 instanceof Error ? error2.message : String(error2));
+    if (signal?.aborted) return fail2("Aborted");
+    result = fail2(error2 instanceof Error ? error2.message : String(error2));
   }
-  const prefixes = projectsNamed(name, args ?? {}).map((project) => session2.takeIntro(project) ?? session2.takeRedelivery(project)).filter((prefix) => prefix !== void 0);
+  const prefixes = projectsNamed(name, args ?? {}).map((project) => session.takeIntro(project) ?? session.takeRedelivery(project)).filter((prefix) => prefix !== void 0);
   return prefixes.length ? prependText(result, prefixes.join("\n\n"), "\n\n") : result;
 }
 function projectsNamed(tool, input) {
@@ -28131,39 +28135,26 @@ function projectsNamed(tool, input) {
   return [...new Set(names)];
 }
 
-// plugin/src/server.ts
-var startupLog = createStartupLog(package_default.version);
-startupLog("start");
-var elapsed = (since) => Math.round(performance.now() - since);
+// ssh-remote-core/dist/mcp/server.js
 var DEFAULT_ELICITATION_TIMEOUT_MS = 12e4;
-var ELICITATION_TIMEOUT_MS = (() => {
+var elapsed = (since) => Math.round(performance.now() - since);
+var resolveElicitationTimeoutMs = () => {
   const ms = Number(process.env.SSH_REMOTE_ELICITATION_TIMEOUT_MS);
   return Number.isFinite(ms) && ms > 0 ? ms : DEFAULT_ELICITATION_TIMEOUT_MS;
-})();
-var migrateStarted = performance.now();
-var startupWarnings = migrateCatalogFile(CONFIG_FILE, MEMORY_DIR);
-var migrateMs = elapsed(migrateStarted);
-var catalogStarted = performance.now();
-var catalog;
-try {
-  catalog = loadCatalog(CONFIG_FILE);
-} catch {
-}
-var catalogMs = elapsed(catalogStarted);
-function writeStatuslineLauncher() {
+};
+function writeStatuslineLauncher(pluginDataDir, cliBundlePath) {
+  if (!pluginDataDir || !cliBundlePath) return;
   try {
-    const dataDir = usableDir(process.env.SSH_REMOTE_PLUGIN_DATA);
+    const dataDir = usableDir(pluginDataDir);
     if (!dataDir || !isAbsolute3(dataDir)) return;
-    const here = dirname2(fileURLToPath2(import.meta.url));
-    const cli = join9(basename2(here) === "dist" ? here : join9(here, "..", "dist"), "cli.mjs");
     const script = `#!/bin/sh
-exec node '${cli.replaceAll("'", "'\\''")}' statusline
+exec node '${cliBundlePath.replaceAll("'", "'\\''")}' statusline
 `;
     const file = join9(dataDir, "statusline.sh");
-    mkdirSync6(dataDir, { recursive: true });
+    mkdirSync5(dataDir, { recursive: true });
     let current;
     try {
-      current = readFileSync7(file, "utf8");
+      current = readFileSync5(file, "utf8");
     } catch {
     }
     if (current !== script) atomicWriteFileSync(file, script, 493);
@@ -28171,38 +28162,7 @@ exec node '${cli.replaceAll("'", "'\\''")}' statusline
   } catch {
   }
 }
-var server = new Server({ name: "ssh", version: package_default.version }, {
-  capabilities: { tools: {} },
-  instructions: serverInstructions(Object.keys(catalog?.projects ?? {}).length)
-});
-async function elicit(message, signal) {
-  const capability = server.getClientCapabilities()?.elicitation;
-  if (!capability || capability.form === void 0 && capability.url !== void 0) return "unsupported";
-  try {
-    const result = await server.request(
-      { method: "elicitation/create", params: { mode: "form", message, requestedSchema: { type: "object", properties: {} } } },
-      ElicitResultSchema,
-      { signal, timeout: ELICITATION_TIMEOUT_MS }
-    );
-    return result.action;
-  } catch (error2) {
-    if (signal?.aborted) throw abortedError();
-    if (error2 instanceof McpError && error2.code === ErrorCode.RequestTimeout) return "timeout";
-    return "cancel";
-  }
-}
-var session = createSession({ elicit, elicitationSeconds: Math.max(1, Math.round(ELICITATION_TIMEOUT_MS / 1e3)) });
-process.on("SIGUSR1", () => {
-  void session.reset().catch(() => {
-  });
-});
-process.on("SIGUSR2", () => {
-  session.contextCompacted();
-});
-for (const warning of startupWarnings) session.announce(warning);
-var tools = toolList(configuredOutputLimits(catalog ?? {}));
-server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
-var withNotes = (result) => {
+function withNotes(session, result) {
   const notes = session.takeNotes();
   if (!notes.length) return result;
   const line = `[remote] ${notes.join("; ")}`;
@@ -28210,46 +28170,435 @@ var withNotes = (result) => {
   if (first?.type === "text") return { ...result, content: [{ type: "text", text: `${line}
 ${first.text}` }, ...result.content.slice(1)] };
   return { ...result, content: [{ type: "text", text: line }, ...result.content] };
-};
-server.setRequestHandler(CallToolRequestSchema, async (request, extra) => withNotes(await callTool(session, request.params.name, request.params.arguments, extra.signal)));
-var closing = false;
-async function shutdown() {
-  if (closing) return;
-  closing = true;
-  try {
-    await Promise.race([session.shutdown(), new Promise((resolve3) => setTimeout(resolve3, 3e3))]);
-  } finally {
-    process.exit(0);
-  }
 }
-process.stdin.on("end", () => {
-  void shutdown();
-});
-process.stdin.on("close", () => {
-  void shutdown();
-});
-process.once("SIGTERM", () => {
-  void shutdown();
-});
-process.once("SIGINT", () => {
-  void shutdown();
-});
-server.onclose = () => {
-  void shutdown();
-};
-session.persist();
-var connectStarted = performance.now();
-startupLog("listen", { migrate_ms: migrateMs, catalog_ms: catalogMs });
-server.oninitialized = () => startupLog("ready", { initialized_ms: elapsed(connectStarted) });
-await server.connect(new StdioServerTransport());
-setImmediate(() => {
-  const started = performance.now();
+function setupMcpServer(adapter) {
+  const startupLog = createStartupLog(adapter.version, { dir: adapter.pluginDataDir, sessionId: adapter.sessionId });
+  startupLog("start");
+  const elicitationTimeoutMs = resolveElicitationTimeoutMs();
+  const elicitationSeconds = Math.max(1, Math.round(elicitationTimeoutMs / 1e3));
+  const cfgFile = configFile(adapter.stateDir);
+  const memDir = memoryDir(adapter.stateDir);
+  const khFile = knownHostsFile(adapter.stateDir);
+  const migrateStarted = performance.now();
+  const startupWarnings = migrateCatalogFile(cfgFile, memDir);
+  const migrateMs = elapsed(migrateStarted);
+  const catalogStarted = performance.now();
+  let catalog;
   try {
-    const missing2 = Object.entries(catalog?.projects ?? {}).filter(([name]) => !existsSync4(projectMemoryPath(MEMORY_DIR, name)));
-    for (const warning of migrateMemories(MEMORY_DIR, missing2.map(([name, project]) => ({ name, serverIds: serverIdsForSsh(project.ssh) })))) session.announce(warning);
+    catalog = loadCatalog(cfgFile);
   } catch {
   }
-  const memoryMs = elapsed(started);
-  writeStatuslineLauncher();
-  startupLog("deferred", { memory_ms: memoryMs, launcher_ms: elapsed(started) - memoryMs });
+  const catalogMs = elapsed(catalogStarted);
+  const server = new Server({ name: adapter.serverName ?? "ssh", version: adapter.version }, {
+    capabilities: { tools: {} },
+    instructions: serverInstructions(Object.keys(catalog?.projects ?? {}).length, adapter.hostText)
+  });
+  const route = { kind: desktopPromptsAvailable() ? "desktop" : "none" };
+  const transport = createOpenSsh({ route, legacyKnownHostsFile: khFile });
+  const sessions = /* @__PURE__ */ new Map();
+  const latestExtras = /* @__PURE__ */ new Map();
+  const pendingAnnouncements = [...startupWarnings];
+  let rootCwd;
+  let initialRootsPromise;
+  let shuttingDown = false;
+  const fallbackCwd = () => typeof adapter.fallbackLocalCwd === "function" ? adapter.fallbackLocalCwd() : adapter.fallbackLocalCwd ?? process.cwd();
+  const currentLocalCwd = () => rootCwd ?? fallbackCwd();
+  const refreshRoots = async () => {
+    if (!adapter.useMcpRoots) return;
+    if (!server.getClientCapabilities()?.roots) return;
+    try {
+      const { roots } = await server.listRoots();
+      let found;
+      for (const root of roots) {
+        if (root.uri.startsWith("file://")) {
+          try {
+            found = fileURLToPath2(root.uri);
+            break;
+          } catch {
+          }
+        }
+      }
+      rootCwd = found;
+    } catch {
+    }
+  };
+  async function elicit(message, signal) {
+    const capability = server.getClientCapabilities()?.elicitation;
+    if (!capability || capability.form === void 0 && capability.url !== void 0) return "unsupported";
+    try {
+      const result = await server.request(
+        { method: "elicitation/create", params: { mode: "form", message, requestedSchema: { type: "object", properties: {} } } },
+        ElicitResultSchema,
+        { signal, timeout: elicitationTimeoutMs }
+      );
+      return result.action;
+    } catch (error2) {
+      if (signal?.aborted) throw abortedError();
+      if (error2 instanceof McpError && error2.code === ErrorCode.RequestTimeout) return "timeout";
+      return "cancel";
+    }
+  }
+  const keyOf = (extra) => adapter.resolveConversationKey ? adapter.resolveConversationKey(extra) : "default";
+  const getOrCreateSession = (key) => {
+    const existing = sessions.get(key);
+    if (existing) return existing;
+    let runtime;
+    runtime = createSessionRuntime({
+      stateDir: adapter.stateDir,
+      transport,
+      route,
+      localCwd: currentLocalCwd,
+      localToolHint: adapter.localToolHint,
+      memoryEditHint: adapter.memoryEditHint,
+      guardCancelMessage: adapter.guardCancelMessage,
+      confirm: elicit,
+      confirmationTimeoutSeconds: elicitationSeconds,
+      loginCommand: (name) => `ssh-remote login ${name}`,
+      discoverUsed: adapter.discoverUsed ? (name) => adapter.discoverUsed(key, latestExtras.get(key), name, (n) => {
+        try {
+          const saved = runtime.catalog().projects[n];
+          return saved ? parseSshCommand(saved.ssh).command : void 0;
+        } catch {
+          return void 0;
+        }
+      }) : void 0,
+      onStateChange: adapter.onPersistSession ? () => adapter.onPersistSession(key, runtime) : void 0
+    });
+    for (const warning of pendingAnnouncements.splice(0)) runtime.announce(warning);
+    sessions.set(key, runtime);
+    return runtime;
+  };
+  const announceStartup = (warning) => {
+    const first = sessions.values().next().value;
+    if (first) first.announce(warning);
+    else pendingAnnouncements.push(warning);
+  };
+  const control2 = {
+    getSession: (key = "default") => sessions.get(key),
+    allSessions: () => new Map(sessions),
+    resetSession: async (key = "default") => {
+      const session = sessions.get(key);
+      if (session) await session.reset();
+    },
+    compactSession: (key = "default") => {
+      sessions.get(key)?.contextCompacted();
+    },
+    currentRootCwd: () => rootCwd,
+    shutdown: async () => {
+      if (shuttingDown) return;
+      shuttingDown = true;
+      try {
+        await Promise.all([...sessions.entries()].map(async ([key, session]) => {
+          try {
+            await session.shutdown();
+          } catch {
+          }
+          try {
+            adapter.onShutdownSession?.(key, session);
+          } catch {
+          }
+        }));
+      } finally {
+        sessions.clear();
+        latestExtras.clear();
+        transport.dispose();
+      }
+    }
+  };
+  if (adapter.useMcpRoots) {
+    server.setNotificationHandler(RootsListChangedNotificationSchema, async () => {
+      await refreshRoots();
+    });
+  }
+  const tools = toolList(configuredOutputLimits(catalog ?? {}), {
+    toolMeta: adapter.toolMeta,
+    hostText: adapter.hostText
+  });
+  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
+  server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
+    if (initialRootsPromise) await initialRootsPromise;
+    const callExtra = {
+      signal: extra.signal,
+      _meta: extra._meta ?? request.params._meta
+    };
+    const key = keyOf(callExtra);
+    latestExtras.set(key, callExtra);
+    const session = getOrCreateSession(key);
+    return withNotes(session, await callTool(session, request.params.name, request.params.arguments, adapter.hostText, callExtra.signal));
+  });
+  if (adapter.eagerDefaultSession) {
+    getOrCreateSession("default").persist();
+  }
+  adapter.onServerReady?.(control2);
+  const runDeferred = () => {
+    const started = performance.now();
+    try {
+      const missing2 = Object.entries(catalog?.projects ?? {}).filter(([name]) => !existsSync4(projectMemoryPath(memDir, name)));
+      for (const warning of migrateMemories(memDir, missing2.map(([name, project]) => ({ name, serverIds: serverIdsForSsh(project.ssh) })))) {
+        announceStartup(warning);
+      }
+    } catch {
+    }
+    const memoryMs = elapsed(started);
+    writeStatuslineLauncher(adapter.pluginDataDir, adapter.cliBundlePath);
+    startupLog("deferred", { memory_ms: memoryMs, launcher_ms: elapsed(started) - memoryMs });
+  };
+  const attachInit = (connectStarted) => {
+    startupLog("listen", { migrate_ms: migrateMs, catalog_ms: catalogMs });
+    server.oninitialized = () => {
+      startupLog("ready", { initialized_ms: elapsed(connectStarted) });
+      if (adapter.useMcpRoots && server.getClientCapabilities()?.roots) {
+        const pending = refreshRoots().finally(() => {
+          if (initialRootsPromise === pending) initialRootsPromise = void 0;
+        });
+        initialRootsPromise = pending;
+      }
+    };
+  };
+  return { server, control: control2, elicit, refreshRoots, startupLog, runDeferred, attachInit };
+}
+async function startMcpServer(adapter) {
+  const { server, control: control2, runDeferred, attachInit } = setupMcpServer(adapter);
+  let closing = false;
+  async function shutdown() {
+    if (closing) return;
+    closing = true;
+    try {
+      await Promise.race([control2.shutdown(), new Promise((resolve3) => setTimeout(resolve3, 3e3))]);
+    } finally {
+      process.exit(0);
+    }
+  }
+  process.stdin.on("end", () => {
+    void shutdown();
+  });
+  process.stdin.on("close", () => {
+    void shutdown();
+  });
+  process.once("SIGTERM", () => {
+    void shutdown();
+  });
+  process.once("SIGINT", () => {
+    void shutdown();
+  });
+  server.onclose = () => {
+    void shutdown();
+  };
+  attachInit(performance.now());
+  await server.connect(new StdioServerTransport());
+  setImmediate(runDeferred);
+}
+
+// package.json
+var package_default = { version: "0.2.0" };
+
+// plugin/src/adapter.ts
+import { readFileSync as readFileSync7, statSync as statSync3 } from "node:fs";
+import { basename as basename2, dirname as dirname2, join as join11 } from "node:path";
+import { fileURLToPath as fileURLToPath3 } from "node:url";
+
+// plugin/src/state.ts
+import { mkdirSync as mkdirSync6, readdirSync as readdirSync2, readFileSync as readFileSync6, unlinkSync as unlinkSync2 } from "node:fs";
+import { tmpdir as tmpdir3 } from "node:os";
+import { join as join10 } from "node:path";
+var runtimeDir = () => join10(process.env.XDG_RUNTIME_DIR || tmpdir3(), `ssh-remote-claude-${process.getuid?.() ?? "user"}`);
+var sessionFile = (claudePid) => join10(runtimeDir(), `${claudePid}.json`);
+var hookFile = (claudePid) => join10(runtimeDir(), `${claudePid}.hook.json`);
+function writeSessionState(state) {
+  mkdirSync6(runtimeDir(), { recursive: true, mode: 448 });
+  atomicWriteFileSync(sessionFile(state.claudePid), JSON.stringify(state, null, 2) + "\n", 384);
+}
+function removeSessionState(claudePid) {
+  try {
+    unlinkSync2(sessionFile(claudePid));
+  } catch {
+  }
+}
+function readHookFile(claudePid) {
+  try {
+    const file = JSON.parse(readFileSync6(hookFile(claudePid), "utf8"));
+    return file?.version === 1 && file.claudePid === claudePid && typeof file.transcriptPath === "string" && file.transcriptPath ? file : void 0;
+  } catch {
+    return void 0;
+  }
+}
+
+// plugin/src/transcript.ts
+var TOOL_NAME = /^mcp__.*ssh__(remote|bash|read|edit|write|grep|glob)$/;
+var PROJECT_TOOLS = /* @__PURE__ */ new Set(["bash", "read", "edit", "write", "grep", "glob"]);
+var NAME_ACTIONS = /* @__PURE__ */ new Set(["connect", "chdir", "forward"]);
+var DROP_ACTIONS = /* @__PURE__ */ new Set(["disconnect", "forget", "remove"]);
+var str = (value) => typeof value === "string" && value ? value : void 0;
+function activeBranch(jsonl) {
+  const byUuid = /* @__PURE__ */ new Map();
+  let last;
+  for (const line of jsonl.split("\n")) {
+    if (!line.trim()) continue;
+    let entry;
+    try {
+      entry = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const uuid2 = str(entry?.uuid);
+    if (!uuid2) continue;
+    const link = { uuid: uuid2, parent: str(entry.parentUuid) ?? str(entry.logicalParentUuid) ?? null, ...line.includes('"tool_use"') || line.includes('"tool_result"') ? { body: entry } : {} };
+    byUuid.set(uuid2, link);
+    if (entry.isSidechain !== true) last = link;
+  }
+  const chain = [];
+  const seen = /* @__PURE__ */ new Set();
+  for (let cur = last; cur && !seen.has(cur.uuid); cur = cur.parent ? byUuid.get(cur.parent) : void 0) {
+    seen.add(cur.uuid);
+    chain.push(cur);
+  }
+  return chain.reverse();
+}
+var resultText = (content) => typeof content === "string" ? content : Array.isArray(content) ? content.map((c) => c?.type === "text" && typeof c.text === "string" ? c.text : "").join("\n") : "";
+function usedProjects(jsonl, savedSshCommandOf) {
+  const used = /* @__PURE__ */ new Map();
+  const calls = /* @__PURE__ */ new Map();
+  const sshCommands = /* @__PURE__ */ new Map();
+  const sshCommandOf = (name) => {
+    if (!sshCommands.has(name)) sshCommands.set(name, savedSshCommandOf(name));
+    return sshCommands.get(name);
+  };
+  const use = (name, text3, leadingOnly, failed) => {
+    const ssh = name && name !== "local" ? sshCommandOf(name) : void 0;
+    if (!name || ssh === void 0) return;
+    let cwd;
+    let reconnected = false;
+    for (const line of text3.split("\n")) {
+      if (leadingOnly && !line.startsWith("[remote] ")) break;
+      if (line.startsWith(reconnectedPrefix(name))) reconnected = true;
+      cwd = cwdOfLine(line, name, ssh) ?? cwd;
+    }
+    if (failed && !reconnected) return;
+    used.set(name, { cwd: cwd ?? used.get(name)?.cwd });
+  };
+  for (const { body } of activeBranch(jsonl)) {
+    const content = body?.message?.content;
+    if (!Array.isArray(content)) continue;
+    for (const block of content) {
+      if (block?.type === "tool_use" && typeof block.id === "string") {
+        const tool = TOOL_NAME.exec(String(block.name))?.[1];
+        if (tool && block.input && typeof block.input === "object") calls.set(block.id, { tool, input: block.input });
+      } else if (block?.type === "tool_result") {
+        const call = calls.get(block.tool_use_id);
+        if (!call) continue;
+        const failed = block.is_error === true;
+        const text3 = resultText(block.content);
+        const { tool, input } = call;
+        if (tool === "remote") {
+          const name = str(input.name);
+          const action = str(input.action) ?? "";
+          if (failed) continue;
+          if (name && DROP_ACTIONS.has(action)) used.delete(name);
+          else if (name && NAME_ACTIONS.has(action)) use(name, text3, false, false);
+          else if (action === "copy") {
+            for (const spec of [input.from, input.to]) {
+              const endpoint = typeof spec === "string" ? spec.slice(0, Math.max(0, spec.indexOf(":"))).trim() : "";
+              if (endpoint) use(endpoint, text3, true, false);
+            }
+          }
+        } else if (PROJECT_TOOLS.has(tool)) use(str(input.project), text3, true, failed);
+      }
+    }
+  }
+  return used;
+}
+
+// plugin/src/adapter.ts
+var CLAUDE_HOST_TEXT = {
+  hostName: "Claude Code",
+  builtInToolsIntro: "Claude Code's built-in tools act only on this machine",
+  memoryEditTools: "Claude Code's Read/Edit tools",
+  editToolReference: "the local Edit tool",
+  instructionFilesLabel: "AGENTS.md, CLAUDE.md, and GEMINI.md"
+};
+function claudeGuardCancelMessage(project, guard, tool) {
+  const what = tool === "bash" ? "command" : tool;
+  return `The approval dialog for this ${what} on ${project} (guard: ${guard}) was cancelled or could not be shown, so it did not run. Hosts that embed Claude Code (for example Paseo) and headless claude -p cancel these dialogs automatically. Do not retry; tell the user it needs approval in an interactive Claude Code session, or a relaxed guard (ssh-remote edit ${project} guard=).`;
+}
+var resolveClaudePid = () => process.ppid;
+var resolveCliBundlePath = () => {
+  const here = dirname2(fileURLToPath3(import.meta.url));
+  return join11(basename2(here) === "dist" ? here : join11(here, "..", "dist"), "cli.mjs");
+};
+var transcriptCache;
+function clearTranscriptCache() {
+  transcriptCache = void 0;
+}
+function discoverFromTranscript(claudePid, name, savedSshCommandOf) {
+  try {
+    const path = readHookFile(claudePid)?.transcriptPath;
+    if (!path) return void 0;
+    const { size, mtimeMs } = statSync3(path);
+    if (!transcriptCache || transcriptCache.path !== path || transcriptCache.size !== size || transcriptCache.mtimeMs !== mtimeMs) {
+      transcriptCache = { path, size, mtimeMs, used: usedProjects(readFileSync7(path, "utf8"), savedSshCommandOf) };
+    }
+    return transcriptCache.used.get(name);
+  } catch {
+    return void 0;
+  }
+}
+function persistClaudeSession(claudePid, stateDir, session) {
+  try {
+    const saved = session.catalog().projects;
+    writeSessionState({
+      version: 1,
+      claudePid,
+      serverPid: process.pid,
+      sessionId: process.env.CLAUDE_CODE_SESSION_ID || null,
+      stateDir,
+      updatedAt: Date.now(),
+      projects: session.projects.map(({ name, cwd, connected }) => ({
+        name,
+        cwd,
+        connected,
+        ...saved[name]?.guard ? { guard: saved[name].guard } : {}
+      }))
+    });
+  } catch {
+  }
+}
+var ALWAYS_LOAD_TOOLS = /* @__PURE__ */ new Set(["remote", "bash", "read", "edit"]);
+function createClaudeAdapter(version2, onReady) {
+  const claudePid = resolveClaudePid();
+  const stateDir = resolveStateDir();
+  return {
+    version: version2,
+    stateDir,
+    pluginDataDir: usableDir(process.env.SSH_REMOTE_PLUGIN_DATA),
+    cliBundlePath: resolveCliBundlePath(),
+    sessionId: process.env.CLAUDE_CODE_SESSION_ID || null,
+    hostText: CLAUDE_HOST_TEXT,
+    localToolHint: "Claude Code's own tools",
+    memoryEditHint: "the local Edit tool",
+    guardCancelMessage: claudeGuardCancelMessage,
+    toolMeta: (name) => ALWAYS_LOAD_TOOLS.has(name) ? { "anthropic/alwaysLoad": true } : void 0,
+    fallbackLocalCwd: () => process.env.CLAUDE_PROJECT_DIR || process.cwd(),
+    useMcpRoots: false,
+    eagerDefaultSession: true,
+    discoverUsed: (_conversationKey, _extra, name, savedSshCommandOf) => discoverFromTranscript(claudePid, name, savedSshCommandOf),
+    onPersistSession: (_conversationKey, session) => persistClaudeSession(claudePid, stateDir, session),
+    onShutdownSession: () => removeSessionState(claudePid),
+    onServerReady: (control2) => {
+      onReady?.(control2);
+    }
+  };
+}
+
+// plugin/src/server.ts
+var control;
+process.on("SIGUSR1", () => {
+  clearTranscriptCache();
+  void control?.resetSession().catch(() => {
+  });
 });
+process.on("SIGUSR2", () => {
+  control?.compactSession();
+});
+await startMcpServer(createClaudeAdapter(package_default.version, (c) => {
+  control = c;
+}));
